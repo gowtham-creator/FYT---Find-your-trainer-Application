@@ -1,6 +1,6 @@
 import { StatusBar } from "expo-status-bar";
 import { useEffect, useState } from "react";
-import { ActivityIndicator, StyleSheet, useColorScheme, View } from "react-native";
+import { ActivityIndicator, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { FytLogo, Txt } from "../components";
 import { usePalette } from "../theme";
@@ -12,7 +12,7 @@ import { usePalette } from "../theme";
  */
 export default function Splash() {
   const p = usePalette();
-  const dark = useColorScheme() === "dark";
+  const dark = p.paper === "#0B0F19";
   const insets = useSafeAreaInsets();
   const [slow, setSlow] = useState(false);
 

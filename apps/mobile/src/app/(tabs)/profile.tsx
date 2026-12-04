@@ -1,7 +1,7 @@
 import { useRouter } from "expo-router";
 import { ScrollView, StyleSheet, View } from "react-native";
 import { formatIndianPhone } from "@fyt/domain";
-import { Avatar, Button, Card, Eyebrow, FadeUp, Hairline, IconButton, LargeTitle, Page, Pill, Progress, RailItem, Row, SectionTitle, SplitView, TextLink, Txt } from "../../components";
+import { Avatar, Button, Card, Eyebrow, FadeUp, Hairline, IconButton, LargeTitle, Page, Pill, Progress, RailItem, Row, SectionTitle, SplitView, TextLink, ThemeToggleButton, Txt } from "../../components";
 import { CourseRow } from "../../features/catalog/CourseRow";
 import { BATCH, COURSES, LEARNER } from "../../fixtures";
 import { useSessionStore } from "../../session/store";
@@ -38,7 +38,12 @@ export default function Profile() {
     <ScrollView contentContainerStyle={[styles.pb, twoPane ? null : column]}>
       <LargeTitle
         title="Profile"
-        actions={<IconButton name="settings" label="Settings" onPress={() => router.push("/profile/settings" as never)} />}
+        actions={
+          <>
+            <ThemeToggleButton />
+            <IconButton name="settings" label="Settings" onPress={() => router.push("/profile/settings" as never)} />
+          </>
+        }
       />
 
       <FadeUp index={0} style={[styles.identity, { paddingHorizontal: gutter }]}>

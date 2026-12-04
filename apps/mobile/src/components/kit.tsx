@@ -348,6 +348,7 @@ export function Ticket({
           backgroundColor: light ? p.surface : p.band,
           borderColor: light ? p.line : glass.cobaltRim,
           borderWidth: 1,
+          shadowColor: p.shadow,
         },
         styles.ticketShadow,
         style,
@@ -381,6 +382,8 @@ export function Banner({ tone = "info", icon = "info", children, style }: { tone
 /** Switch toggle matching v3 .toggle (44 x 26). */
 export function Toggle({ value, onChange, label }: { value: boolean; onChange: (next: boolean) => void; label: string }) {
   const p = usePalette();
+  const isDark = p.paper === "#0B0F19";
+  const knobColor = isDark ? (value ? p.accentInk : p.ink2) : p.surface;
   return (
     <Pressable
       accessibilityRole="switch"
@@ -396,7 +399,7 @@ export function Toggle({ value, onChange, label }: { value: boolean; onChange: (
         },
       ]}
     >
-      <View style={[styles.toggleKnob, { backgroundColor: p.surface, transform: [{ translateX: value ? 18 : 0 }] }]} />
+      <View style={[styles.toggleKnob, { backgroundColor: knobColor, shadowColor: p.shadow, transform: [{ translateX: value ? 18 : 0 }] }]} />
     </Pressable>
   );
 }
@@ -465,7 +468,7 @@ export function Segmented<T extends string>({ options, value, onChange }: { opti
       {options.map((o) => {
         const on = o === value;
         return (
-          <Pressable key={o} onPress={() => onChange(o)} accessibilityRole="tab" accessibilityState={{ selected: on }} style={[styles.seg, on && [styles.segOn, { backgroundColor: p.surface, borderColor: p.line }]]}>
+          <Pressable key={o} onPress={() => onChange(o)} accessibilityRole="tab" accessibilityState={{ selected: on }} style={[styles.seg, on && [styles.segOn, { backgroundColor: p.surface, borderColor: p.line, shadowColor: p.shadow }]]}>
             <Txt variant="meta" style={{ fontFamily: font.sansMedium, color: on ? p.ink : p.ink2 }}>
               {o}
             </Txt>
@@ -605,7 +608,7 @@ const styles = StyleSheet.create({
   railBody: { paddingBottom: 20, gap: 2 },
   railBodyLast: { paddingBottom: 0 },
   ticket: { borderRadius: radius.r16, overflow: "hidden" },
-  ticketShadow: { shadowColor: "#0F1B3D", shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.08, shadowRadius: 16, elevation: 2 },
+  ticketShadow: { shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.08, shadowRadius: 16, elevation: 2 },
   ticketTop: { paddingHorizontal: 20, paddingVertical: 18 },
   ticketBot: { paddingHorizontal: 20, paddingTop: 14, paddingBottom: 16, borderTopWidth: 1.5, borderStyle: "dashed", position: "relative" },
   notch: { position: "absolute", top: -NOTCH, width: NOTCH * 2, height: NOTCH * 2, borderRadius: NOTCH },
@@ -613,7 +616,7 @@ const styles = StyleSheet.create({
   notchR: { right: -NOTCH },
   banner: { borderRadius: radius.r12, paddingVertical: 12, paddingHorizontal: 14, flexDirection: "row", alignItems: "flex-start", gap: 10 },
   toggleTrack: { width: 44, height: 26, borderRadius: 13, borderWidth: 1, padding: 2, justifyContent: "center" },
-  toggleKnob: { width: 20, height: 20, borderRadius: 10, shadowColor: "#000", shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.2, shadowRadius: 2, elevation: 1 },
+  toggleKnob: { width: 20, height: 20, borderRadius: 10, shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.2, shadowRadius: 2, elevation: 1 },
   radio: { width: 22, height: 22, borderRadius: 11 },
   sticky: { flexDirection: "row", alignItems: "center", gap: 16, paddingTop: 12, borderTopWidth: 1 },
   stickyRight: { flexShrink: 0 },
@@ -621,7 +624,7 @@ const styles = StyleSheet.create({
   tab: { minHeight: 42, paddingVertical: 8, justifyContent: "center", borderBottomWidth: 2 },
   segTrack: { flexDirection: "row", padding: 3, borderRadius: radius.r10, minHeight: 40, gap: 2 },
   seg: { flex: 1, alignItems: "center", justifyContent: "center", paddingVertical: 6, borderRadius: 8, borderColor: "transparent", borderWidth: 1 },
-  segOn: { shadowColor: "#0F1B3D", shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.08, shadowRadius: 2, elevation: 1 },
+  segOn: { shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.08, shadowRadius: 2, elevation: 1 },
   splitRow: { flex: 1, flexDirection: "row" },
   facts: { flexDirection: "row", borderTopWidth: 1, borderBottomWidth: 1 },
   fact: { flex: 1, paddingVertical: 12, paddingLeft: 16, gap: 2 },

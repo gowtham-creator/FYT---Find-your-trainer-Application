@@ -15,6 +15,7 @@ import {
   Page,
   Progress,
   Row,
+  ThemeToggleButton,
   Txt,
 } from "../../components";
 import { TRAINER_PROFILE_SUMMARY } from "../../fixtures";
@@ -32,7 +33,15 @@ export default function TrainerProfileScreen() {
 
   return (
     <Page>
-      <LargeTitle title="Profile" actions={<IconButton name="settings" label="Settings" onPress={() => router.push("/profile/settings" as never)} />} />
+      <LargeTitle
+        title="Profile"
+        actions={
+          <>
+            <ThemeToggleButton />
+            <IconButton name="settings" label="Settings" onPress={() => router.push("/profile/settings" as never)} />
+          </>
+        }
+      />
       <ScrollView contentContainerStyle={[column, styles.pb]}>
         <FadeUp index={0} style={[pad, styles.identity]}>
           <Avatar name={TRAINER_PROFILE_SUMMARY.name} size={64} />

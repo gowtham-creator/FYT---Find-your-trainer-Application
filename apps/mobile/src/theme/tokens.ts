@@ -58,7 +58,7 @@ export const light: Palette = {
   lineField: "rgba(15,27,61,0.16)",
   ink: "#0F1B3D",
   ink2: "#4A5470",
-  ink3: "#6B7390",
+  ink3: "#5D657A",
   onInk: "#FFFFFF",
   accent: "#1E4FB8",
   accentPressed: "#1A45A0",

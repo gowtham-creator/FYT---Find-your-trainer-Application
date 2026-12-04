@@ -29,10 +29,13 @@ import {
   LockIcon,
   MagnifyingGlassIcon,
   MapPinIcon,
+  MonitorIcon,
+  MoonIcon,
   ShareNetworkIcon,
   SignOutIcon,
   SlidersHorizontalIcon,
   StarIcon,
+  SunIcon,
   TimerIcon,
   TranslateIcon,
   UsersThreeIcon,
@@ -82,6 +85,9 @@ const MAP = {
   timer: TimerIcon,
   language: TranslateIcon,
   people: UsersThreeIcon,
+  sun: SunIcon,
+  moon: MoonIcon,
+  "theme-system": MonitorIcon,
 } satisfies Record<string, PhosphorIcon>;
 
 export type IconName = keyof typeof MAP;

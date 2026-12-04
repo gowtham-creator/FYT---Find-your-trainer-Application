@@ -1,5 +1,6 @@
-import { useColorScheme, View, type StyleProp, type ViewStyle } from "react-native";
+import { View, type StyleProp, type ViewStyle } from "react-native";
 import Svg, { Path } from "react-native-svg";
+import { usePalette } from "../../theme";
 import { HORIZONTAL, HORIZONTAL_REVERSED, STACKED, STACKED_REVERSED, SYMBOL, SYMBOL_REVERSED, SYMBOL_SMALL, SYMBOL_VIEWBOX } from "./fyt-paths";
 
 /**
@@ -22,7 +23,7 @@ const SKY = "#6FA0FF";
 const WHITE = "#FFFFFF";
 
 export function FytLogo({ height = 40, tone = "auto", layout = "horizontal", style }: { height?: number; tone?: FytTone; layout?: "horizontal" | "stacked"; style?: StyleProp<ViewStyle> }) {
-  const dark = useColorScheme() === "dark";
+  const dark = usePalette().paper === "#0B0F19";
   const reversed = tone === "onBrand" || dark;
   const l = layout === "stacked" ? (reversed ? STACKED_REVERSED : STACKED) : reversed ? HORIZONTAL_REVERSED : HORIZONTAL;
   const symbol = tone === "onBrand" ? WHITE : dark ? SKY : AZURE;
@@ -41,7 +42,7 @@ export function FytLogo({ height = 40, tone = "auto", layout = "horizontal", sty
 
 /** The symbol alone, for square and small slots. Below 32 pt it uses the small cut. */
 export function FytSymbol({ size = 32, tone = "auto", style }: { size?: number; tone?: FytTone; style?: StyleProp<ViewStyle> }) {
-  const dark = useColorScheme() === "dark";
+  const dark = usePalette().paper === "#0B0F19";
   const small = size < 32;
   const fill = tone === "onBrand" ? WHITE : dark ? SKY : AZURE;
   const d = small ? SYMBOL_SMALL : tone === "onBrand" || dark ? SYMBOL_REVERSED : SYMBOL;

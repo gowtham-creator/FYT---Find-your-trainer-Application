@@ -2,14 +2,18 @@ import { useRouter } from "expo-router";
 import { useState } from "react";
 import { Alert, Modal, Platform, Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { backend } from "../../backend";
-import { Eyebrow, Hairline, Icon, Page, Row, Toggle, TopBar, Txt } from "../../components";
+import { appearanceIconFor, Eyebrow, Hairline, Icon, Page, Row, Toggle, TopBar, Txt } from "../../components";
 import { appVersion } from "../../config/app-info";
 import { appEnv } from "../../config/env";
 import { useSessionStore } from "../../session/store";
 import { useUiStore, type AppearancePref } from "../../session/uiStore";
 import { radius, useColumn, usePalette } from "../../theme";
 
-const APPEARANCES: readonly AppearancePref[] = ["System", "Light", "Dark"];
+const APPEARANCE_OPTIONS: readonly { pref: AppearancePref; sub: string }[] = [
+  { pref: "System", sub: "Match device appearance" },
+  { pref: "Light", sub: "Warm paper · Daylight clarity" },
+  { pref: "Dark", sub: "Obsidian · Low-light comfort" },
+];
 
 /** S22 Settings: Reminders toggles, App rows (Appearance, Help, Terms), Sign out, and version footer. */
 export default function SettingsScreen() {
@@ -62,7 +66,7 @@ export default function SettingsScreen() {
 
         <Eyebrow>App</Eyebrow>
         <Hairline />
-        <Row label="Appearance" value={appearance} onPress={() => setAppearanceSheet(true)} />
+        <Row icon={appearanceIconFor(appearance)} label="Appearance" value={appearance} onPress={() => setAppearanceSheet(true)} />
         {canSwitchTrainer ? (
           <Row
             icon="trainer"
@@ -101,26 +105,32 @@ export default function SettingsScreen() {
             accessible={false}
             accessibilityRole="none"
             accessibilityLabel="Appearance picker"
-            style={[styles.sheet, { backgroundColor: p.surface }]}
+            style={[styles.sheet, { backgroundColor: p.surface, borderColor: p.lineStrong }]}
             onPress={(e) => e.stopPropagation()}
           >
             <View style={[styles.grab, { backgroundColor: p.lineStrong }]} />
             <Txt variant="h2" style={styles.sheetTitle}>
               Appearance
             </Txt>
-            {APPEARANCES.map((a, i) => (
-              <Row
-                key={a}
-                label={a}
-                chevron={false}
-                last={i === APPEARANCES.length - 1}
-                right={appearance === a ? <Icon name="check" size={20} weight="bold" color={p.accent} /> : null}
-                onPress={() => {
-                  setAppearance(a);
-                  setAppearanceSheet(false);
-                }}
-              />
-            ))}
+            {APPEARANCE_OPTIONS.map(({ pref, sub }, i) => {
+              const selected = appearance === pref;
+              return (
+                <Row
+                  key={pref}
+                  icon={appearanceIconFor(pref)}
+                  iconColor={selected ? p.accent : p.ink2}
+                  label={pref}
+                  sub={sub}
+                  chevron={false}
+                  last={i === APPEARANCE_OPTIONS.length - 1}
+                  right={selected ? <Icon name="check" size={20} weight="bold" color={p.accent} /> : null}
+                  onPress={() => {
+                    setAppearance(pref);
+                    setAppearanceSheet(false);
+                  }}
+                />
+              );
+            })}
           </Pressable>
         </Pressable>
       </Modal>
@@ -161,7 +171,7 @@ const styles = StyleSheet.create({
   signOutGroup: { marginTop: 22 },
   version: { fontSize: 12, lineHeight: 16, textAlign: "center", marginTop: "auto", paddingTop: 32, paddingBottom: 8 },
   scrim: { flex: 1, justifyContent: "flex-end" },
-  sheet: { borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet, paddingTop: 10, paddingBottom: 28 },
+  sheet: { borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet, borderTopWidth: 1, paddingTop: 10, paddingBottom: 28 },
   grab: { width: 36, height: 5, borderRadius: 3, alignSelf: "center", marginBottom: 12 },
   sheetTitle: { paddingHorizontal: 20, paddingBottom: 8 },
 });

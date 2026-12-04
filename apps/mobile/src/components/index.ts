@@ -8,6 +8,7 @@ export { FloatingGlassDock, GlassIconButton, HeroPhotoHeader } from "./Glass";
 export { Screen } from "./Screen";
 export { SectionHeader } from "./SectionHeader";
 export { TextField } from "./TextField";
+export { ThemeToggleButton, appearanceIconFor } from "./ThemeToggleButton";
 export { Txt } from "./Txt";
 export { FytLogo, FytSymbol } from "./brand/FytLogo";
 export { Icon, type IconName } from "./Icon";

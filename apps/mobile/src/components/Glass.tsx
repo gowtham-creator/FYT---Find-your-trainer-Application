@@ -44,7 +44,7 @@ export function GlassIconButton({
       onPress={onPress}
       style={({ pressed }) => [
         styles.circleBtn,
-        { borderColor: glass.dockBorder, opacity: pressed ? 0.78 : 1 },
+        { borderColor: glass.dockBorder, shadowColor: p.shadow, opacity: pressed ? 0.78 : 1 },
         style,
       ]}
     >
@@ -211,7 +211,6 @@ const styles = StyleSheet.create({
     overflow: "hidden",
     alignItems: "center",
     justifyContent: "center",
-    shadowColor: "#0F1B3D",
     shadowOffset: { width: 0, height: 6 },
     shadowOpacity: 0.14,
     shadowRadius: 12,
