@@ -335,9 +335,11 @@ export function Ticket({
   style?: ViewStyle;
 }) {
   const p = usePalette();
+  const { width } = useLayout();
   const isDark = p.paper === "#0B0F19";
   const glass = isDark ? glassSurfaces.dark : glassSurfaces.light;
   const light = variant === "light";
+  const padH = width < 360 ? 16 : 20;
   return (
     <View
       style={[
@@ -352,8 +354,8 @@ export function Ticket({
       ]}
     >
       {!light ? <LinearGradient colors={glass.cobaltTicket} style={StyleSheet.absoluteFill} /> : null}
-      <View style={styles.ticketTop}>{top}</View>
-      <View style={[styles.ticketBot, { borderTopColor: light ? p.lineStrong : p.bandDash }]}>
+      <View style={[styles.ticketTop, { paddingHorizontal: padH }]}>{top}</View>
+      <View style={[styles.ticketBot, { paddingHorizontal: padH, borderTopColor: light ? p.lineStrong : p.bandDash }]}>
         <View style={[styles.notch, styles.notchL, { backgroundColor: p.paper }]} />
         <View style={[styles.notch, styles.notchR, { backgroundColor: p.paper }]} />
         {bottom}
@@ -411,13 +413,24 @@ export function StickyBar({ left, right }: { left: ReactNode; right: ReactNode }
   const isDark = p.paper === "#0B0F19";
   const glass = isDark ? glassSurfaces.dark : glassSurfaces.light;
   const insets = useSafeAreaInsets();
-  const { gutter } = useLayout();
+  const { gutter, width } = useLayout();
   return (
-    <View style={[styles.sticky, { borderTopColor: p.line, paddingBottom: Math.max(insets.bottom, 16), paddingLeft: gutter + insets.left, paddingRight: gutter + insets.right }]}>
-      <BlurView intensity={isDark ? 40 : 60} tint={isDark ? "dark" : "light"} style={StyleSheet.absoluteFill} />
+    <View
+      style={[
+        styles.sticky,
+        {
+          borderTopColor: p.line,
+          gap: width < 360 ? 10 : 16,
+          paddingBottom: Math.max(insets.bottom, 16),
+          paddingLeft: gutter + insets.left,
+          paddingRight: gutter + insets.right,
+        },
+      ]}
+    >
+      <BlurView intensity={isDark ? 36 : 45} tint={isDark ? "dark" : "light"} style={StyleSheet.absoluteFill} />
       <LinearGradient colors={glass.dock} style={StyleSheet.absoluteFill} />
       <View style={styles.flex}>{left}</View>
-      <View>{right}</View>
+      <View style={styles.stickyRight}>{right}</View>
     </View>
   );
 }
@@ -522,10 +535,17 @@ export function LiveDot({ color, size = 6 }: { color: string; size?: number }) {
 /** Hairline fact strip: mono value over a caption label, divided by 1 px rules. */
 export function FactStrip({ facts, style }: { facts: { value: string; label: string; icon?: IconName }[]; style?: ViewStyle }) {
   const p = usePalette();
+  const { width } = useLayout();
+  const factPad = width < 360 ? 10 : 16;
   return (
     <View style={[styles.facts, { borderColor: p.line }, style]}>
       {facts.map((f, i) => (
-        <View key={f.label} style={[styles.fact, i === 0 && { paddingLeft: 0 }, i > 0 && { borderLeftColor: p.line, borderLeftWidth: 1 }]} accessible accessibilityLabel={`${f.label}: ${f.value}`}>
+        <View
+          key={f.label}
+          style={[styles.fact, { paddingLeft: i === 0 ? 0 : factPad }, i > 0 && { borderLeftColor: p.line, borderLeftWidth: 1 }]}
+          accessible
+          accessibilityLabel={`${f.label}: ${f.value}`}
+        >
           <View style={styles.factValue}>
             {f.icon ? <Icon name={f.icon} size={16} weight="fill" color={p.accent} /> : null}
             <Txt variant="monoLg" numberOfLines={1}>
@@ -596,6 +616,7 @@ const styles = StyleSheet.create({
   toggleKnob: { width: 20, height: 20, borderRadius: 10, shadowColor: "#000", shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.2, shadowRadius: 2, elevation: 1 },
   radio: { width: 22, height: 22, borderRadius: 11 },
   sticky: { flexDirection: "row", alignItems: "center", gap: 16, paddingTop: 12, borderTopWidth: 1 },
+  stickyRight: { flexShrink: 0 },
   tabStrip: { borderBottomWidth: 1 },
   tab: { minHeight: 42, paddingVertical: 8, justifyContent: "center", borderBottomWidth: 2 },
   segTrack: { flexDirection: "row", padding: 3, borderRadius: radius.r10, minHeight: 40, gap: 2 },

@@ -3,7 +3,7 @@ import { Image, type ImageSource } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import type { Tabs } from "expo-router";
 import type { ComponentProps, ReactNode } from "react";
-import { Pressable, StyleSheet, View, type ViewStyle } from "react-native";
+import { Platform, Pressable, StyleSheet, View, type ViewStyle } from "react-native";
 import Animated, {
   Extrapolation,
   interpolate,
@@ -12,7 +12,7 @@ import Animated, {
   type SharedValue,
 } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { font, glassSurfaces, radius, usePalette } from "../theme";
+import { computeDockMetrics, font, glassSurfaces, radius, useLayout, usePalette } from "../theme";
 import { Icon, type IconName } from "./Icon";
 import { Txt } from "./Txt";
 
@@ -48,35 +48,50 @@ export function GlassIconButton({
         style,
       ]}
     >
-      <BlurView intensity={isDark ? 35 : 50} tint={isDark ? "dark" : "light"} style={StyleSheet.absoluteFill} />
+      <BlurView intensity={isDark ? 32 : 42} tint={isDark ? "dark" : "light"} style={StyleSheet.absoluteFill} />
       <LinearGradient colors={glass.iconBtn} style={StyleSheet.absoluteFill} />
       <Icon name={name} size={22} weight={weight} color={color ?? p.ink} />
     </Pressable>
   );
 }
 
+export { computeDockMetrics } from "../theme";
+
 /** Floating frosted Liquid Glass bottom dock synchronized with FYT Figma capsule TabBars. */
 export function FloatingGlassDock({ state, descriptors, emitter, navigateToTab, insets: tabInsets }: TabBarProps) {
   const p = usePalette();
+  const { width } = useLayout();
   const safeInsets = useSafeAreaInsets();
   const insets = tabInsets ?? safeInsets;
   const isDark = p.paper === "#0B0F19";
   const glass = isDark ? glassSurfaces.dark : glassSurfaces.light;
   const bottomOffset = Math.max(insets.bottom, 12);
+  const dockMetrics = computeDockMetrics(width, Platform.OS);
 
   return (
-    <View pointerEvents="box-none" style={[styles.dockWrap, { bottom: bottomOffset }]}>
-      <View style={[styles.dock, { borderColor: glass.dockBorder, shadowColor: p.shadow }]}>
-        <BlurView intensity={isDark ? 45 : 65} tint={isDark ? "dark" : "light"} style={StyleSheet.absoluteFill} />
+    <View
+      pointerEvents="box-none"
+      style={[
+        styles.dockWrap,
+        { bottom: bottomOffset, left: dockMetrics.horizontalMargin, right: dockMetrics.horizontalMargin },
+      ]}
+    >
+      <View
+        style={[
+          styles.dock,
+          { maxWidth: dockMetrics.maxWidth, borderColor: glass.dockBorder, shadowColor: p.shadow },
+        ]}
+      >
+        <BlurView intensity={isDark ? 36 : 45} tint={isDark ? "dark" : "light"} style={StyleSheet.absoluteFill} />
         <LinearGradient colors={glass.dock} style={StyleSheet.absoluteFill} />
-        <View style={styles.dockRow}>
+        <View style={[styles.dockRow, { paddingHorizontal: width < 360 ? 4 : 8, gap: width < 360 ? 2 : 4 }]}>
           {state.routes.map((route, index) => {
             const descriptor = descriptors[route.key];
             const options = descriptor?.options ?? {};
             const focused = state.index === index;
             const rawLabel = options.tabBarLabel ?? options.title ?? route.name;
             const label = typeof rawLabel === "string" ? rawLabel : route.name;
-            const color = focused ? p.accent : p.ink3;
+            const color = focused ? p.accent : p.ink2;
 
             const onPress = () => {
               const event = emitter.emit({ type: "tabPress", target: route.key, canPreventDefault: true });
@@ -93,13 +108,18 @@ export function FloatingGlassDock({ state, descriptors, emitter, navigateToTab, 
                 accessibilityLabel={options.tabBarAccessibilityLabel ?? label}
                 onPress={onPress}
                 onLongPress={() => emitter.emit({ type: "tabLongPress", target: route.key })}
-                style={[styles.tabItem, focused && { backgroundColor: glass.activeTabPill }]}
+                style={[
+                  styles.tabItem,
+                  { minHeight: dockMetrics.tabMinHeight, paddingHorizontal: width < 360 ? 2 : 4 },
+                  focused && { backgroundColor: glass.activeTabPill },
+                ]}
               >
                 {options.tabBarIcon
                   ? options.tabBarIcon({ focused, color, size: 22 })
                   : null}
                 <Txt
                   variant="tab"
+                  numberOfLines={1}
                   maxFontSizeMultiplier={1.25}
                   style={{
                     color,
@@ -169,7 +189,7 @@ export function HeroPhotoHeader({
       <View style={[styles.heroNav, { paddingTop: Math.max(insets.top, 10) + 6 }]}>
         <View style={styles.heroNavSide}>{leftAction}</View>
         {badge ? (
-          <View style={[styles.heroBadge, { backgroundColor: glass.clearBadge, borderColor: "rgba(255,255,255,0.45)" }]}>
+          <View style={[styles.heroBadge, { backgroundColor: glass.clearBadge, borderColor: "rgba(255,255,255,0.62)" }]}>
             <Txt variant="micro" style={{ color: "#FFFFFF" }}>
               {badge}
             </Txt>
@@ -205,7 +225,7 @@ const styles = StyleSheet.create({
   },
   dock: {
     width: "100%",
-    maxWidth: 420,
+    maxWidth: 440,
     minHeight: 64,
     borderRadius: 32,
     borderWidth: 1,

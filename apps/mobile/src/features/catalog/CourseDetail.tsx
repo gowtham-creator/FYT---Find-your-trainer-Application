@@ -161,7 +161,9 @@ export function CourseDetail({ course, embedded }: { course: Course; embedded?: 
     <StickyBar
       left={
         <>
-          <Txt variant="monoLg">{inr(course.fee)}</Txt>
+          <Txt variant="monoLg" numberOfLines={1}>
+            {inr(course.fee)}
+          </Txt>
           <Txt variant="caption" tone="ink3" style={styles.regular}>
             The demo class is free
           </Txt>

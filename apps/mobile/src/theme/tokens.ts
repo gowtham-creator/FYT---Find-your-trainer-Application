@@ -146,21 +146,21 @@ export const radius = { r6: 6, r10: 10, r12: 12, r14: 14, r16: 16, r20: 20, r24:
 /** Synchronized Liquid Glass gradient stops matching FYT Figma Section 14. */
 export const glassSurfaces = {
   light: {
-    dock: ["rgba(255,255,255,0.88)", "rgba(250,248,243,0.74)"] as const,
+    dock: ["rgba(255,255,255,0.80)", "rgba(250,248,243,0.68)"] as const,
     dockBorder: "rgba(255,255,255,0.92)",
     activeTabPill: "rgba(30,79,184,0.14)",
-    iconBtn: ["rgba(255,255,255,0.90)", "rgba(250,248,243,0.72)"] as const,
+    iconBtn: ["rgba(255,255,255,0.88)", "rgba(250,248,243,0.74)"] as const,
     cobaltTicket: ["rgba(37,99,235,0.95)", "rgba(18,47,125,0.98)"] as const,
     cobaltRim: "rgba(255,255,255,0.42)",
-    clearBadge: "rgba(15,27,61,0.46)",
+    clearBadge: "rgba(15,27,61,0.68)",
   },
   dark: {
-    dock: ["rgba(20,25,38,0.88)", "rgba(15,20,32,0.82)"] as const,
+    dock: ["rgba(20,25,38,0.80)", "rgba(15,20,32,0.70)"] as const,
     dockBorder: "rgba(255,255,255,0.14)",
     activeTabPill: "rgba(111,160,255,0.18)",
-    iconBtn: ["rgba(28,34,51,0.86)", "rgba(20,25,38,0.74)"] as const,
+    iconBtn: ["rgba(28,34,51,0.86)", "rgba(20,25,38,0.72)"] as const,
     cobaltTicket: ["#224294", "#102358"] as const,
     cobaltRim: "rgba(255,255,255,0.20)",
-    clearBadge: "rgba(11,15,25,0.62)",
+    clearBadge: "rgba(11,15,25,0.74)",
   },
 } as const;

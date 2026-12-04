@@ -1,9 +1,11 @@
 import { useColorScheme, useWindowDimensions } from "react-native";
 import { useUiStore } from "../session/uiStore";
+import { computeLayout, type Layout } from "./responsive";
 import { dark, light, type Palette } from "./tokens";
 
 export * from "./fonts";
 export * from "./motion";
+export * from "./responsive";
 export * from "./tokens";
 export * from "./typography";
 
@@ -13,26 +15,6 @@ export function usePalette(): Palette {
   const pref = useUiStore((s) => s.appearance);
   const darkActive = pref === "Dark" || (pref === "System" && sys === "dark");
   return darkActive ? dark : light;
-}
-
-/** Width at which list/detail screens show two panes (iPhone Duo inner display, tablets). */
-export const SPLIT_MIN_WIDTH = 600;
-/**
- * Band kept clear around the centre fold of a wide landscape window (iPhone Duo
- * inner display: fold at half width). Panes meet either side of it, never on it.
- */
-export const FOLD_GAP = 32;
-
-export interface Layout {
-  width: number;
-  height: number;
-  gutter: number;
-  /** Two panes side by side. */
-  split: boolean;
-  /** Width of the leading (list) pane when split. */
-  leadWidth: number;
-  /** Gap between the panes when split. */
-  paneGap: number;
 }
 
 /**
@@ -49,12 +31,7 @@ export function useColumn(max: number) {
 /** Width-based layout, re-read on every resize (fold, rotate, Split View). */
 export function useLayout(): Layout {
   const { width, height } = useWindowDimensions();
-  const split = width >= SPLIT_MIN_WIDTH;
-  // Landscape windows on a foldable split at the centre, so the gap straddles the fold.
-  const landscape = width > height;
-  const paneGap = split ? (landscape ? FOLD_GAP : 1) : 0;
-  const leadWidth = split ? (landscape ? Math.floor((width - paneGap) / 2) : Math.max(300, Math.floor(width * 0.46))) : width;
-  return { width, height, gutter: width < 360 ? 16 : 20, split, leadWidth, paneGap };
+  return computeLayout(width, height);
 }
 
 /**

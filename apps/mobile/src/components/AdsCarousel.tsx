@@ -13,7 +13,7 @@ import Animated, {
   type SharedValue,
 } from "react-native-reanimated";
 import { heroPhotos } from "../assetsMap";
-import { font, radius, useLayout, usePalette } from "../theme";
+import { computeAdCardWidth, font, radius, useLayout, usePalette } from "../theme";
 import { Icon, type IconName } from "./Icon";
 import { PressScale } from "./Motion";
 import { Txt } from "./Txt";
@@ -77,24 +77,28 @@ export const FEATURED_ADS: readonly LaunchAdBanner[] = [
   },
 ];
 
-const CARD_WIDTH = 296;
 const CARD_GAP = 12;
-const SNAP_INTERVAL = CARD_WIDTH + CARD_GAP;
+
+export { computeAdCardWidth } from "../theme";
 
 function AdCard({
   item,
   index,
+  cardWidth,
+  snapInterval,
   scrollX,
   onPress,
 }: {
   item: LaunchAdBanner;
   index: number;
+  cardWidth: number;
+  snapInterval: number;
   scrollX: SharedValue<number>;
   onPress: () => void;
 }) {
   const p = usePalette();
   const reduced = useReducedMotion();
-  const inputRange = [(index - 1) * SNAP_INTERVAL, index * SNAP_INTERVAL, (index + 1) * SNAP_INTERVAL];
+  const inputRange = [(index - 1) * snapInterval, index * snapInterval, (index + 1) * snapInterval];
 
   const cardMotion = useAnimatedStyle(() => {
     if (reduced) return {};
@@ -108,7 +112,7 @@ function AdCard({
         onPress={onPress}
         scaleTo={0.985}
         accessibilityLabel={`${item.tag}. ${item.title}. ${item.subtitle}. ${item.cta}`}
-        style={[styles.card, { borderColor: p.lineStrong }]}
+        style={[styles.card, { width: cardWidth, borderColor: p.lineStrong }]}
       >
         <Image source={item.image} contentFit="cover" transition={200} style={StyleSheet.absoluteFill} />
         <LinearGradient
@@ -157,7 +161,9 @@ function AdCard({
 export function FeaturedAdsCarousel({ heading = "New batches & launches" }: { heading?: string }) {
   const p = usePalette();
   const router = useRouter();
-  const { gutter } = useLayout();
+  const { gutter, contentWidth } = useLayout();
+  const cardWidth = computeAdCardWidth(contentWidth, gutter);
+  const snapInterval = cardWidth + CARD_GAP;
   const scrollX = useSharedValue(0);
   const [active, setActive] = useState(0);
 
@@ -193,12 +199,12 @@ export function FeaturedAdsCarousel({ heading = "New batches & launches" }: { he
         horizontal
         showsHorizontalScrollIndicator={false}
         decelerationRate="fast"
-        snapToInterval={SNAP_INTERVAL}
+        snapToInterval={snapInterval}
         snapToAlignment="start"
         onScroll={onScroll}
         scrollEventThrottle={16}
         onMomentumScrollEnd={(e) => {
-          const idx = Math.round(e.nativeEvent.contentOffset.x / SNAP_INTERVAL);
+          const idx = Math.round(e.nativeEvent.contentOffset.x / snapInterval);
           setActive(Math.max(0, Math.min(FEATURED_ADS.length - 1, idx)));
         }}
         contentContainerStyle={{ paddingHorizontal: gutter, gap: CARD_GAP }}
@@ -208,6 +214,8 @@ export function FeaturedAdsCarousel({ heading = "New batches & launches" }: { he
             key={item.id}
             item={item}
             index={idx}
+            cardWidth={cardWidth}
+            snapInterval={snapInterval}
             scrollX={scrollX}
             onPress={() => router.push(item.route as never)}
           />
@@ -223,7 +231,6 @@ const styles = StyleSheet.create({
   dots: { flexDirection: "row", alignItems: "center", gap: 5 },
   dot: { height: 6, borderRadius: 3 },
   card: {
-    width: CARD_WIDTH,
     minHeight: 164,
     borderRadius: radius.r20,
     borderWidth: 1,

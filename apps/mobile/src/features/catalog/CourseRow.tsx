@@ -10,7 +10,7 @@ import { font, radius, useLayout, usePalette } from "../../theme";
  */
 export function CourseRow({ course, onPress, selected, last }: { course: Course; onPress: () => void; selected?: boolean; last?: boolean }) {
   const p = usePalette();
-  const { gutter } = useLayout();
+  const { gutter, width } = useLayout();
   const [dayNum = "", month = ""] = course.nextBatch.split(" ");
   const modeText = course.mode === "Online + Class" ? "online or class" : course.mode.toLowerCase();
   const tags: string[] = [];
@@ -25,7 +25,7 @@ export function CourseRow({ course, onPress, selected, last }: { course: Course;
         accessibilityRole="button"
         accessibilityState={{ selected }}
         accessibilityLabel={`${course.title}, ${course.level}, ${course.institute}, ${course.area}. ${course.mode}. ${course.weeks} weeks, next batch ${course.nextBatch}. Course fee ${inr(course.fee)} paid at institute, demo is free.`}
-        style={[styles.row, { paddingHorizontal: gutter }]}
+        style={[styles.row, { paddingHorizontal: gutter, gap: width < 360 ? 10 : 14 }]}
       >
         <View style={styles.date} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
           <Txt variant="monoLg" style={styles.dayNum}>
@@ -57,7 +57,7 @@ export function CourseRow({ course, onPress, selected, last }: { course: Course;
             <Txt variant="monoSm" tone="ink2" style={styles.flex}>
               {course.level}, {course.weeks} weeks · {modeText}
             </Txt>
-            <Txt variant="mono" tone="ink">
+            <Txt variant="mono" tone="ink" numberOfLines={1} style={styles.fee}>
               {inr(course.fee)}
             </Txt>
           </View>
@@ -76,6 +76,7 @@ const styles = StyleSheet.create({
   body: { flex: 1, minWidth: 0, gap: 2 },
   tags: { flexDirection: "row", flexWrap: "wrap", gap: 6, marginTop: 4 },
   tagPill: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: radius.pill },
-  facts: { flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", gap: 12, marginTop: 6 },
-  flex: { flexShrink: 1 },
+  facts: { flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", gap: 10, marginTop: 6 },
+  flex: { flex: 1, minWidth: 0 },
+  fee: { flexShrink: 0 },
 });
