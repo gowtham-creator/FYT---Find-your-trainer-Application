@@ -15,7 +15,9 @@
     "export:check": "expo export --platform ios --platform android --output-dir .expo-export-check"
   },
   "dependencies": {
+    "@expo-google-fonts/figtree": "^0.4.1",
     "@expo-google-fonts/jetbrains-mono": "^0.4.1",
+    "@expo-google-fonts/source-serif-4": "^0.4.2",
     "@expo/metro-runtime": "~58.0.17",
     "@expo/vector-icons": "^15.0.2",
     "@fyt/domain": "file:../../packages/domain",
@@ -28,6 +30,7 @@
     "@tanstack/react-query": "^5.105.0",
     "expo": "~58.0.21",
     "expo-application": "~58.1.2",
+    "expo-blur": "^58.0.6",
     "expo-build-properties": "~58.0.11",
     "expo-clipboard": "~58.0.4",
     "expo-constants": "~58.0.14",

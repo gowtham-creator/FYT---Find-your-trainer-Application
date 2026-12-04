@@ -1,8 +1,10 @@
+export { FeaturedAdsCarousel, FEATURED_ADS } from "./AdsCarousel";
 export { Button } from "./Button";
 export { Card } from "./Card";
 export { Chip } from "./Chip";
 export { EmptyState } from "./EmptyState";
 export { GateScreen } from "./GateScreen";
+export { FloatingGlassDock, GlassIconButton, HeroPhotoHeader } from "./Glass";
 export { Screen } from "./Screen";
 export { SectionHeader } from "./SectionHeader";
 export { TextField } from "./TextField";
@@ -10,4 +12,4 @@ export { Txt } from "./Txt";
 export { FytLogo, FytSymbol } from "./brand/FytLogo";
 export { Icon, type IconName } from "./Icon";
 export * from "./kit";
-export { FadeUp, PressScale } from "./Motion";
+export { FadeUp, PressScale, SlideIn } from "./Motion";

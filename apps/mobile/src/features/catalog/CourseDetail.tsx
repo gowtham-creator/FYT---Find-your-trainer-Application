@@ -1,6 +1,8 @@
 import { useRouter } from "expo-router";
 import { Pressable, ScrollView, Share, StyleSheet, View } from "react-native";
-import { Avatar, Button, Card, FactStrip, FadeUp, Hairline, Icon, IconButton, Kicker, RailItem, Row, SectionTitle, SplitView, StickyBar, TopBar, Txt } from "../../components";
+import Animated, { useAnimatedScrollHandler, useSharedValue } from "react-native-reanimated";
+import { heroPhotos } from "../../assetsMap";
+import { Avatar, Button, Card, FactStrip, FadeUp, GlassIconButton, Hairline, HeroPhotoHeader, Icon, Kicker, RailItem, Row, SectionTitle, SplitView, StickyBar, Txt } from "../../components";
 import { inr, type Course } from "../../fixtures";
 import { useUiStore } from "../../session/uiStore";
 import { font, useColumn, useLayout, usePalette, useTwoPane } from "../../theme";
@@ -23,6 +25,12 @@ export function CourseDetail({ course, embedded }: { course: Course; embedded?: 
   const savedIds = useUiStore((s) => s.savedCourseIds);
   const toggleSaved = useUiStore((s) => s.toggleSavedCourse);
   const saved = savedIds.includes(course.id);
+  const scrollY = useSharedValue(0);
+  const onScroll = useAnimatedScrollHandler({
+    onScroll: (e) => {
+      scrollY.value = e.contentOffset.x >= 0 ? e.contentOffset.y : e.contentOffset.y;
+    },
+  });
   const isDark = p.paper === "#0B0F19";
   const shades = isDark ? SHADES_DARK : SHADES_LIGHT;
 
@@ -164,18 +172,29 @@ export function CourseDetail({ course, embedded }: { course: Course; embedded?: 
   );
 
   const top = embedded ? null : (
-    <TopBar
-      actions={
+    <HeroPhotoHeader
+      source={heroPhotos.fullstackCohort}
+      alt={`${course.title} cohort workspace`}
+      height={156}
+      badge={`${course.category} · ${course.level}`}
+      scrollY={scrollY}
+      leftAction={
+        <GlassIconButton
+          name="back"
+          label="Back"
+          onPress={() => (router.canGoBack() ? router.back() : router.replace("/home" as never))}
+        />
+      }
+      rightActions={
         <>
-          <IconButton name="share" label="Share course" onPress={onShare} />
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={saved ? "Remove from saved courses" : "Save course"}
+          <GlassIconButton name="share" label="Share course" onPress={onShare} />
+          <GlassIconButton
+            name="bookmark"
+            label={saved ? "Remove from saved courses" : "Save course"}
+            weight={saved ? "fill" : "regular"}
+            color={saved ? p.accent : p.ink}
             onPress={() => toggleSaved(course.id)}
-            style={({ pressed }) => [styles.iconBtn, { opacity: pressed ? 0.6 : 1 }]}
-          >
-            <Icon name="bookmark" size={24} weight={saved ? "fill" : "regular"} color={saved ? p.accent : p.ink} />
-          </Pressable>
+          />
         </>
       }
     />
@@ -206,11 +225,11 @@ export function CourseDetail({ course, embedded }: { course: Course; embedded?: 
   return (
     <View style={styles.fill}>
       {top}
-      <ScrollView contentContainerStyle={[styles.scroll, embedded ? null : column]}>
+      <Animated.ScrollView onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={[styles.scroll, embedded ? null : column]}>
         {head}
         {syllabus}
         {plan}
-      </ScrollView>
+      </Animated.ScrollView>
       {bar}
     </View>
   );

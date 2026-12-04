@@ -49,13 +49,13 @@ export interface Palette {
 }
 
 export const light: Palette = {
-  paper: "#F6F7F9",
+  paper: "#FAF8F3",
   surface: "#FFFFFF",
-  sunken: "#EEF0F4",
+  sunken: "#F1EEE6",
   raised: "#FFFFFF",
-  line: "rgba(15,27,61,0.08)",
-  lineStrong: "rgba(15,27,61,0.14)",
-  lineField: "rgba(15,27,61,0.14)",
+  line: "rgba(15,27,61,0.09)",
+  lineStrong: "rgba(15,27,61,0.15)",
+  lineField: "rgba(15,27,61,0.16)",
   ink: "#0F1B3D",
   ink2: "#4A5470",
   ink3: "#6B7390",
@@ -87,8 +87,8 @@ export const light: Palette = {
   onTealSoft: "#0B6B60",
   scrim: "rgba(15,27,61,0.32)",
   shadow: "#0F1B3D",
-  skeleton: "#EEF0F4",
-  skeletonHi: "#F6F7F9",
+  skeleton: "#EFECE4",
+  skeletonHi: "#F8F6F0",
 };
 
 export const dark: Palette = {
@@ -141,4 +141,26 @@ export const GUTTER = 20;
 export const TOUCH = 48;
 
 /** Radii (spec §4.2). `control`/`card`/`sheet` kept as aliases for older screens. */
-export const radius = { r6: 6, r10: 10, r12: 12, r14: 14, r16: 16, r20: 20, r24: 24, pill: 999, control: 12, card: 14, sheet: 20 } as const;
+export const radius = { r6: 6, r10: 10, r12: 12, r14: 14, r16: 16, r20: 20, r24: 24, r28: 28, r32: 32, pill: 999, control: 12, card: 16, sheet: 28 } as const;
+
+/** Synchronized Liquid Glass gradient stops matching FYT Figma Section 14. */
+export const glassSurfaces = {
+  light: {
+    dock: ["rgba(255,255,255,0.88)", "rgba(250,248,243,0.74)"] as const,
+    dockBorder: "rgba(255,255,255,0.92)",
+    activeTabPill: "rgba(30,79,184,0.14)",
+    iconBtn: ["rgba(255,255,255,0.90)", "rgba(250,248,243,0.72)"] as const,
+    cobaltTicket: ["rgba(37,99,235,0.95)", "rgba(18,47,125,0.98)"] as const,
+    cobaltRim: "rgba(255,255,255,0.42)",
+    clearBadge: "rgba(15,27,61,0.46)",
+  },
+  dark: {
+    dock: ["rgba(20,25,38,0.88)", "rgba(15,20,32,0.82)"] as const,
+    dockBorder: "rgba(255,255,255,0.14)",
+    activeTabPill: "rgba(111,160,255,0.18)",
+    iconBtn: ["rgba(28,34,51,0.86)", "rgba(20,25,38,0.74)"] as const,
+    cobaltTicket: ["#224294", "#102358"] as const,
+    cobaltRim: "rgba(255,255,255,0.20)",
+    clearBadge: "rgba(11,15,25,0.62)",
+  },
+} as const;

@@ -46,7 +46,7 @@ export function CourseRow({ course, onPress, selected, last }: { course: Course;
             <View style={styles.tags}>
               {tags.map((tag) => (
                 <View key={tag} style={[styles.tagPill, { backgroundColor: tag === "Specialisation" ? p.accentSoft : p.sunken }]}>
-                  <Txt variant="caption" style={{ color: tag === "Specialisation" ? p.onAccentSoft : p.ink2, fontSize: 11 }}>
+                  <Txt variant="micro" style={{ color: tag === "Specialisation" ? p.onAccentSoft : p.ink2 }}>
                     {tag}
                   </Txt>
                 </View>

@@ -1,7 +1,9 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
-import { ScrollView, Share, StyleSheet, View } from "react-native";
-import { Banner, FadeUp, Hairline, Icon, IconButton, Page, PressScale, Segmented, TopBar, Txt } from "../../components";
+import { Share, StyleSheet, View } from "react-native";
+import Animated, { useAnimatedScrollHandler, useSharedValue } from "react-native-reanimated";
+import { heroPhotos } from "../../assetsMap";
+import { Banner, FadeUp, GlassIconButton, Hairline, HeroPhotoHeader, Icon, Page, PressScale, Segmented, Txt } from "../../components";
 import { inr, instituteById } from "../../fixtures";
 import { font, radius, useColumn, useLayout, usePalette } from "../../theme";
 
@@ -17,15 +19,35 @@ export default function InstituteScreen() {
   const column = useColumn(680);
   const [tab, setTab] = useState<(typeof TABS)[number]>("Courses");
   const pad = { paddingHorizontal: gutter };
+  const scrollY = useSharedValue(0);
+  const onScroll = useAnimatedScrollHandler({
+    onScroll: (e) => {
+      scrollY.value = e.contentOffset.y;
+    },
+  });
 
   const onShare = () => {
     void Share.share({ message: `${inst.name} (${inst.area}) on FYT.` }).catch(() => undefined);
   };
 
   return (
-    <Page bottom>
-      <TopBar actions={<IconButton name="share" label="Share institute" onPress={onShare} />} />
-      <ScrollView contentContainerStyle={[styles.scroll, column]}>
+    <Page bottom bleedTop>
+      <HeroPhotoHeader
+        source={heroPhotos.vidyarthCampus}
+        alt={`${inst.name} campus`}
+        height={156}
+        badge={`Since ${inst.since} · ${inst.area}`}
+        scrollY={scrollY}
+        leftAction={
+          <GlassIconButton
+            name="back"
+            label="Back"
+            onPress={() => (router.canGoBack() ? router.back() : router.replace("/home" as never))}
+          />
+        }
+        rightActions={<GlassIconButton name="share" label="Share institute" onPress={onShare} />}
+      />
+      <Animated.ScrollView onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={[styles.scroll, column]}>
         <FadeUp index={0} style={pad}>
           <View style={styles.head}>
             <View style={[styles.badge, { backgroundColor: p.surface, borderColor: p.line }]}>
@@ -113,7 +135,7 @@ export default function InstituteScreen() {
             </Txt>
           </FadeUp>
         )}
-      </ScrollView>
+      </Animated.ScrollView>
     </Page>
   );
 }

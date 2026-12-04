@@ -106,7 +106,7 @@ export default function TrainerProfileScreen() {
 const styles = StyleSheet.create({
   flex: { flex: 1, minWidth: 0, gap: 2 },
   regular: { fontFamily: font.sans },
-  pb: { paddingBottom: 32 },
+  pb: { paddingBottom: 110 },
   identity: { flexDirection: "row", alignItems: "center", gap: 14, paddingTop: 6 },
   strip: { marginTop: 18 },
   mt8: { marginTop: 8 },

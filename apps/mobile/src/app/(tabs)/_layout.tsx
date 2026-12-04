@@ -1,42 +1,32 @@
 import { Tabs } from "expo-router";
 import type { ColorValue } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Icon, type IconName } from "../../components";
+import { FloatingGlassDock, Icon, type IconName } from "../../components";
 import { font, usePalette } from "../../theme";
 
 const tab = (title: string, icon: IconName) => ({
   title,
   tabBarIcon: ({ color, focused }: { color: ColorValue; focused: boolean }) => (
-    <Icon name={icon} size={24} weight={focused ? "fill" : "regular"} color={color} />
+    <Icon name={icon} size={22} weight={focused ? "fill" : "regular"} color={color} />
   ),
 });
 
-/** Learner shell (v3): Home, Explore, Bookings, Profile. Active = solid ink icon & label. */
-export default function LearnerTabs() {
+/** Learner shell synced 1:1 with FYT Liquid Glass Floating Dock. */
+export default function TabLayout() {
   const p = usePalette();
-  const insets = useSafeAreaInsets();
   return (
     <Tabs
+      tabBar={(props) => <FloatingGlassDock {...props} />}
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: p.ink,
+        tabBarActiveTintColor: p.accent,
         tabBarInactiveTintColor: p.ink3,
-        tabBarStyle: {
-          backgroundColor: p.surface,
-          borderTopColor: p.line,
-          borderTopWidth: 1,
-          height: 62 + insets.bottom,
-          paddingTop: 8,
-          paddingBottom: Math.max(insets.bottom, 8),
-        },
-        tabBarItemStyle: { height: 50, justifyContent: "center" },
-        tabBarLabelStyle: { fontFamily: font.sansMedium, fontSize: 12, lineHeight: 14, marginTop: 2 },
+        tabBarLabelStyle: { fontFamily: font.sansSemi, fontSize: 12, lineHeight: 15 },
         sceneStyle: { backgroundColor: p.paper },
       }}
     >
       <Tabs.Screen name="home" options={tab("Home", "home")} />
       <Tabs.Screen name="explore" options={tab("Explore", "explore")} />
-      <Tabs.Screen name="bookings" options={tab("Bookings", "calendar")} />
+      <Tabs.Screen name="bookings" options={tab("Bookings", "bookings")} />
       <Tabs.Screen name="profile" options={tab("Profile", "profile")} />
     </Tabs>
   );

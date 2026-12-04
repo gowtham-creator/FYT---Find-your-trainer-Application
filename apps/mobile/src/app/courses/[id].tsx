@@ -7,7 +7,7 @@ import { courseById } from "../../fixtures";
 export default function CourseScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   return (
-    <Page>
+    <Page bleedTop>
       <CourseDetail course={courseById(id)} />
     </Page>
   );

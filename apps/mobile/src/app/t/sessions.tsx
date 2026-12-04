@@ -156,7 +156,7 @@ export default function TrainerSessionsScreen() {
 const styles = StyleSheet.create({
   flex: { flex: 1, minWidth: 0 },
   regular: { fontFamily: font.sans },
-  pb: { paddingBottom: 32 },
+  pb: { paddingBottom: 110 },
   mt16: { marginTop: 16 },
   cardHead: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", paddingBottom: 6 },
   attRow: { flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 10 },

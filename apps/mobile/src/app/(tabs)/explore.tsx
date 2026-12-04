@@ -1,7 +1,7 @@
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { Modal, Pressable, ScrollView, StyleSheet, TextInput, View } from "react-native";
-import { Avatar, Button, Card, Chip, Eyebrow, Hairline, Icon, IconButton, LargeTitle, Page, Pill, PressScale, Row, Segmented, SplitView, TabStrip, TextLink, Txt } from "../../components";
+import { Avatar, Button, Card, Chip, Eyebrow, FeaturedAdsCarousel, Hairline, Icon, IconButton, LargeTitle, Page, Pill, PressScale, Row, Segmented, SlideIn, SplitView, TabStrip, TextLink, Txt } from "../../components";
 import { CourseDetail } from "../../features/catalog/CourseDetail";
 import { CourseRow } from "../../features/catalog/CourseRow";
 import {
@@ -194,6 +194,11 @@ export default function Explore() {
               />
             ))}
           </ScrollView>
+          {!filters.query.trim() ? (
+            <SlideIn from="right" index={1}>
+              <FeaturedAdsCarousel heading="Featured launches & batches" />
+            </SlideIn>
+          ) : null}
           <View style={[styles.count, { paddingHorizontal: gutter }]}>
             <Txt variant="caption" tone="ink3" style={[styles.regular, styles.flex]}>
               {filteredCourses.length} {filteredCourses.length === 1 ? "course" : "courses"} · Demo free (fees at institute)
@@ -556,27 +561,27 @@ export default function Explore() {
 const styles = StyleSheet.create({
   flex: { flex: 1, minWidth: 0 },
   regular: { fontFamily: font.sans },
-  pb: { paddingBottom: 24 },
+  pb: { paddingBottom: 110 },
   pt12: { paddingTop: 8 },
   mt4: { marginTop: 2 },
   countBadge: {
     position: "absolute",
-    top: 4,
-    right: 4,
-    minWidth: 16,
-    height: 16,
-    borderRadius: 8,
+    top: 2,
+    right: 2,
+    minWidth: 18,
+    height: 18,
+    borderRadius: 9,
     borderWidth: 1.5,
     alignItems: "center",
     justifyContent: "center",
     paddingHorizontal: 3,
   },
-  badgeText: { fontSize: 10, lineHeight: 12, fontFamily: font.monoMedium },
+  badgeText: { fontSize: 12, lineHeight: 14, fontFamily: font.monoMedium },
   searchRow: { flexDirection: "row", alignItems: "center", gap: 10, paddingBottom: 8 },
-  search: { flex: 1, flexDirection: "row", alignItems: "center", gap: 8, height: 46, paddingHorizontal: 14, borderRadius: radius.r12 },
+  search: { flex: 1, flexDirection: "row", alignItems: "center", gap: 8, height: 46, paddingHorizontal: 16, borderRadius: radius.pill },
   searchInput: { flex: 1, fontFamily: font.sans, fontSize: 15, paddingVertical: 8 },
   cancelBtn: { paddingHorizontal: 4, height: 46, justifyContent: "center" },
-  filterBtn: { width: 46, height: 46, borderRadius: radius.r12, borderWidth: 1, alignItems: "center", justifyContent: "center" },
+  filterBtn: { width: 46, height: 46, borderRadius: radius.pill, borderWidth: 1, alignItems: "center", justifyContent: "center" },
   chips: { gap: 8, paddingTop: 14, paddingBottom: 12 },
   count: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 12, paddingTop: 2, paddingBottom: 4 },
   empty: { paddingTop: 32, gap: 10, alignItems: "flex-start" },

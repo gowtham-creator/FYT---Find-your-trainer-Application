@@ -88,7 +88,7 @@ export type IconName = keyof typeof MAP;
 
 interface Props {
   name: IconName;
-  size?: 16 | 20 | 24 | 28 | 40;
+  size?: 16 | 20 | 22 | 24 | 28 | 40;
   /** regular at rest, fill for active/selected, bold only for small checks. */
   weight?: Extract<IconWeight, "regular" | "bold" | "fill" | "duotone">;
   color?: ColorValue;

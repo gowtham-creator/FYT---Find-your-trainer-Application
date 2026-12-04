@@ -130,7 +130,7 @@ export default function TrainerScheduleScreen() {
 const styles = StyleSheet.create({
   flex: { flex: 1, minWidth: 0, gap: 2 },
   regular: { fontFamily: font.sans },
-  pb: { paddingBottom: 32 },
+  pb: { paddingBottom: 110 },
   mt14: { marginTop: 14 },
   slotRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingVertical: 14, gap: 12 },
   emptyText: { paddingVertical: 16 },

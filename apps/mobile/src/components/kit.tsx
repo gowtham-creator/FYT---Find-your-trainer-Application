@@ -3,6 +3,8 @@
  * titles, the time rail, perforated tickets, banners, toggles and two-pane split.
  * Structure comes from type, spacing and 1 px rules.
  */
+import { BlurView } from "expo-blur";
+import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
 import type { ReactNode } from "react";
 import { useEffect } from "react";
@@ -10,7 +12,7 @@ import { Image, Pressable, ScrollView, StyleSheet, View, type ImageSourcePropTyp
 import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withTiming } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { trainerAvatarFor } from "../assetsMap";
-import { font, radius, useLayout, usePalette } from "../theme";
+import { font, glassSurfaces, radius, useLayout, usePalette } from "../theme";
 import { Icon, type IconName } from "./Icon";
 import { PressScale } from "./Motion";
 import { Txt } from "./Txt";
@@ -333,6 +335,8 @@ export function Ticket({
   style?: ViewStyle;
 }) {
   const p = usePalette();
+  const isDark = p.paper === "#0B0F19";
+  const glass = isDark ? glassSurfaces.dark : glassSurfaces.light;
   const light = variant === "light";
   return (
     <View
@@ -340,13 +344,14 @@ export function Ticket({
         styles.ticket,
         {
           backgroundColor: light ? p.surface : p.band,
-          borderColor: light ? p.line : "transparent",
-          borderWidth: light ? 1 : 0,
+          borderColor: light ? p.line : glass.cobaltRim,
+          borderWidth: 1,
         },
-        light && styles.ticketShadow,
+        styles.ticketShadow,
         style,
       ]}
     >
+      {!light ? <LinearGradient colors={glass.cobaltTicket} style={StyleSheet.absoluteFill} /> : null}
       <View style={styles.ticketTop}>{top}</View>
       <View style={[styles.ticketBot, { borderTopColor: light ? p.lineStrong : p.bandDash }]}>
         <View style={[styles.notch, styles.notchL, { backgroundColor: p.paper }]} />
@@ -403,10 +408,14 @@ export function RadioDot({ selected }: { selected: boolean }) {
 /** Bottom action bar: summary left, action right, safe-area aware. */
 export function StickyBar({ left, right }: { left: ReactNode; right: ReactNode }) {
   const p = usePalette();
+  const isDark = p.paper === "#0B0F19";
+  const glass = isDark ? glassSurfaces.dark : glassSurfaces.light;
   const insets = useSafeAreaInsets();
   const { gutter } = useLayout();
   return (
-    <View style={[styles.sticky, { backgroundColor: p.surface, borderTopColor: p.line, paddingBottom: Math.max(insets.bottom, 16), paddingLeft: gutter + insets.left, paddingRight: gutter + insets.right }]}>
+    <View style={[styles.sticky, { borderTopColor: p.line, paddingBottom: Math.max(insets.bottom, 16), paddingLeft: gutter + insets.left, paddingRight: gutter + insets.right }]}>
+      <BlurView intensity={isDark ? 40 : 60} tint={isDark ? "dark" : "light"} style={StyleSheet.absoluteFill} />
+      <LinearGradient colors={glass.dock} style={StyleSheet.absoluteFill} />
       <View style={styles.flex}>{left}</View>
       <View>{right}</View>
     </View>
@@ -471,12 +480,12 @@ export function SplitView({ lead, detail }: { lead: ReactNode; detail: ReactNode
   );
 }
 
-/** Route wrapper for flat pushed screens: paper ground, top/left/right safe areas. */
-export function Page({ children, bottom }: { children: ReactNode; bottom?: boolean }) {
+/** Route wrapper for pushed screens: paper ground, top/left/right safe areas (or edge-to-edge hero bleed). */
+export function Page({ children, bottom, bleedTop }: { children: ReactNode; bottom?: boolean; bleedTop?: boolean }) {
   const p = usePalette();
   const insets = useSafeAreaInsets();
   return (
-    <View style={{ flex: 1, backgroundColor: p.paper, paddingTop: insets.top, paddingLeft: insets.left, paddingRight: insets.right, paddingBottom: bottom ? insets.bottom : 0 }}>
+    <View style={{ flex: 1, backgroundColor: p.paper, paddingTop: bleedTop ? 0 : insets.top, paddingLeft: insets.left, paddingRight: insets.right, paddingBottom: bottom ? insets.bottom : 0 }}>
       {children}
     </View>
   );

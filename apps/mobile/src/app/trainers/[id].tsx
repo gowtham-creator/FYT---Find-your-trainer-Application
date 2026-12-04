@@ -1,6 +1,8 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { ScrollView, Share, StyleSheet, View } from "react-native";
-import { Avatar, Button, FactStrip, FadeUp, Hairline, IconButton, Page, PressScale, SectionTitle, StickyBar, TopBar, Txt } from "../../components";
+import { Share, StyleSheet, View } from "react-native";
+import Animated, { useAnimatedScrollHandler, useSharedValue } from "react-native-reanimated";
+import { heroPhotos } from "../../assetsMap";
+import { Avatar, Button, FactStrip, FadeUp, GlassIconButton, Hairline, HeroPhotoHeader, Page, PressScale, SectionTitle, StickyBar, Txt } from "../../components";
 import { inr, trainerById } from "../../fixtures";
 import { font, useColumn, useLayout } from "../../theme";
 
@@ -13,15 +15,35 @@ export default function TrainerScreen() {
   const column = useColumn(680);
   const pad = { paddingHorizontal: gutter };
   const primaryCourseId = trainer.batches[0]?.courseId ?? "mern-vidyarth";
+  const scrollY = useSharedValue(0);
+  const onScroll = useAnimatedScrollHandler({
+    onScroll: (e) => {
+      scrollY.value = e.contentOffset.y;
+    },
+  });
 
   const onShare = () => {
     void Share.share({ message: `${trainer.name}, ${trainer.role}. Book a free demo on FYT.` }).catch(() => undefined);
   };
 
   return (
-    <Page bottom>
-      <TopBar actions={<IconButton name="share" label="Share trainer" onPress={onShare} />} />
-      <ScrollView contentContainerStyle={[styles.scroll, column]}>
+    <Page bottom bleedTop>
+      <HeroPhotoHeader
+        source={heroPhotos.trainerMentoring}
+        alt={`${trainer.name} mentoring learners`}
+        height={156}
+        badge="Verified Trainer"
+        scrollY={scrollY}
+        leftAction={
+          <GlassIconButton
+            name="back"
+            label="Back"
+            onPress={() => (router.canGoBack() ? router.back() : router.replace("/home" as never))}
+          />
+        }
+        rightActions={<GlassIconButton name="share" label="Share trainer" onPress={onShare} />}
+      />
+      <Animated.ScrollView onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={[styles.scroll, column]}>
         <FadeUp index={0} style={pad}>
           <View style={styles.head}>
             <Avatar name={trainer.name} size={64} />
@@ -87,7 +109,7 @@ export default function TrainerScreen() {
             );
           })}
         </FadeUp>
-      </ScrollView>
+      </Animated.ScrollView>
       <StickyBar
         left={
           <View>

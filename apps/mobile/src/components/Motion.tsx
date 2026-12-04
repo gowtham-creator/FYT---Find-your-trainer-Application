@@ -20,6 +20,45 @@ export function FadeUp({ children, index = 0, delay = 0, style, rise = RISE }: {
   return <Animated.View style={[style, a]}>{children}</Animated.View>;
 }
 
+/** Directional sliding entrance for horizontal cards, banners, and sheet sections. */
+export function SlideIn({
+  children,
+  from = "right",
+  distance = 20,
+  index = 0,
+  style,
+}: {
+  children: ReactNode;
+  from?: "left" | "right" | "up" | "down";
+  distance?: number;
+  index?: number;
+  style?: StyleProp<ViewStyle>;
+}) {
+  const reduced = useReducedMotion();
+  const progress = useSharedValue(0);
+
+  useEffect(() => {
+    const wait = Math.min(index, STAGGER_MAX) * STAGGER;
+    progress.value = withDelay(
+      reduced ? 0 : wait,
+      withSpring(1, { damping: 18, stiffness: 190 }),
+    );
+  }, [index, progress, reduced]);
+
+  const anim = useAnimatedStyle(() => {
+    if (reduced) return { opacity: progress.value };
+    const delta = (1 - progress.value) * distance;
+    const x = from === "right" ? delta : from === "left" ? -delta : 0;
+    const y = from === "down" ? delta : from === "up" ? -delta : 0;
+    return {
+      opacity: progress.value,
+      transform: [{ translateX: x }, { translateY: y }],
+    };
+  });
+
+  return <Animated.View style={[style, anim]}>{children}</Animated.View>;
+}
+
 const APressable = Animated.createAnimatedComponent(Pressable);
 
 /**

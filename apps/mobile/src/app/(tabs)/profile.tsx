@@ -182,7 +182,7 @@ export default function Profile() {
 const styles = StyleSheet.create({
   flex: { flex: 1, minWidth: 0 },
   regular: { fontFamily: font.sans },
-  pb: { paddingBottom: 32 },
+  pb: { paddingBottom: 110 },
   mt2: { marginTop: 2 },
   identity: { flexDirection: "row", alignItems: "center", gap: 14, paddingTop: 6 },
   completeWrap: { paddingTop: 20 },

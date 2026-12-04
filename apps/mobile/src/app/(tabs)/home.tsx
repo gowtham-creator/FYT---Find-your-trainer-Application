@@ -1,6 +1,6 @@
 import { useRouter } from "expo-router";
 import { Linking, Pressable, ScrollView, StyleSheet, View } from "react-native";
-import { Avatar, Button, Card, FadeUp, Hairline, Icon, IconButton, Page, Progress, RailItem, SectionTitle, Ticket, Txt } from "../../components";
+import { Avatar, Button, Card, FadeUp, FeaturedAdsCarousel, GlassIconButton, Hairline, Icon, Page, Progress, RailItem, SectionTitle, SlideIn, Ticket, Txt } from "../../components";
 import { CourseRow } from "../../features/catalog/CourseRow";
 import { BATCH, COURSES, HOME_BANNERS, LEARNER, MENTORS, NOTIFICATIONS } from "../../fixtures";
 import { useSessionStore } from "../../session/store";
@@ -59,7 +59,7 @@ export default function Home() {
         </View>
         <View style={styles.headActions}>
           <View>
-            <IconButton
+            <GlassIconButton
               name="bookmark"
               label={shortlistCount > 0 ? `Shortlist, ${shortlistCount} queued` : "Shortlist"}
               onPress={() => router.push("/shortlist" as never)}
@@ -73,7 +73,7 @@ export default function Home() {
             ) : null}
           </View>
           <View>
-            <IconButton
+            <GlassIconButton
               name="bell"
               label={unreadCount > 0 ? `Notifications, ${unreadCount} unread` : "Notifications"}
               onPress={() => router.push("/notifications" as never)}
@@ -143,10 +143,15 @@ export default function Home() {
             last={i === Math.min(later.length, 2) - 1}
             onPress={() => router.push(`/bookings/${s.id}` as never)}
           >
-            <Txt variant="label">{s.title}</Txt>
-            <Txt variant="meta" tone="ink2">
-              {s.kind === "Mentor call" ? `${s.batchLabel} · ${s.with}` : s.context}
-            </Txt>
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+              <View style={styles.flex}>
+                <Txt variant="label">{s.title}</Txt>
+                <Txt variant="meta" tone="ink2">
+                  {s.kind === "Mentor call" ? `${s.batchLabel} · ${s.with}` : s.context}
+                </Txt>
+              </View>
+              <Avatar name={s.with} size={40} />
+            </View>
           </RailItem>
         ))}
       </FadeUp>
@@ -221,6 +226,9 @@ export default function Home() {
 
   const picks = (
     <View style={split ? styles.pt8 : undefined}>
+      <SlideIn from="right" index={2}>
+        <FeaturedAdsCarousel />
+      </SlideIn>
       {corporate ? (
         <>
           {mentorsSection}
@@ -301,27 +309,27 @@ const styles = StyleSheet.create({
   flex: { flex: 1, minWidth: 0 },
   regular: { fontFamily: font.sans },
   row: { flexDirection: "row" },
-  pb: { paddingBottom: 32 },
-  pbBanner: { paddingBottom: 108 },
+  pb: { paddingBottom: 110 },
+  pbBanner: { paddingBottom: 174 },
   pt8: { paddingTop: 8 },
   mt2: { marginTop: 2 },
   mt4: { marginTop: 4 },
   head: { flexDirection: "row", alignItems: "flex-start", gap: 8, paddingTop: 8, paddingBottom: 18 },
-  headActions: { flexDirection: "row", alignItems: "center" },
-  dot: { position: "absolute", top: 9, right: 10, width: 10, height: 10, borderRadius: 5, borderWidth: 2 },
+  headActions: { flexDirection: "row", alignItems: "center", gap: 8 },
+  dot: { position: "absolute", top: 6, right: 6, width: 10, height: 10, borderRadius: 5, borderWidth: 2 },
   countBadge: {
     position: "absolute",
-    top: 4,
-    right: 4,
-    minWidth: 16,
-    height: 16,
-    borderRadius: 8,
+    top: -2,
+    right: -2,
+    minWidth: 18,
+    height: 18,
+    borderRadius: 9,
     borderWidth: 1.5,
     alignItems: "center",
     justifyContent: "center",
     paddingHorizontal: 3,
   },
-  badgeText: { fontSize: 10, lineHeight: 12, fontFamily: font.monoMedium },
+  badgeText: { fontSize: 12, lineHeight: 14, fontFamily: font.monoMedium },
   heroStatus: { flexDirection: "row", alignItems: "center", gap: 8 },
   liveDot: { width: 6, height: 6, borderRadius: 3 },
   heroTime: { flexDirection: "row", alignItems: "baseline", gap: 10, marginTop: 10 },
@@ -337,18 +345,18 @@ const styles = StyleSheet.create({
   mentor: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 14 },
   floatingBanner: {
     position: "absolute",
-    bottom: 12,
+    bottom: 92,
     flexDirection: "row",
     alignItems: "center",
     gap: 10,
     paddingHorizontal: 14,
     paddingVertical: 12,
-    borderRadius: radius.r14,
+    borderRadius: radius.r20,
     borderWidth: 1,
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.1,
-    shadowRadius: 14,
-    elevation: 4,
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.14,
+    shadowRadius: 18,
+    elevation: 5,
   },
   dismissBtn: { width: 32, height: 32, alignItems: "center", justifyContent: "center" },
 });

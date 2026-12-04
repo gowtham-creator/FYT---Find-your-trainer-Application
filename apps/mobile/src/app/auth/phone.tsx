@@ -4,7 +4,8 @@ import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { normalizeIndianPhone } from "@fyt/domain";
 import { backend, BackendError } from "../../backend";
-import { Button, FadeUp, FytSymbol, Icon, Screen, Segmented, TextField, Txt } from "../../components";
+import { heroPhotos } from "../../assetsMap";
+import { Button, FadeUp, FytSymbol, HeroPhotoHeader, Icon, Screen, Segmented, TextField, Txt } from "../../components";
 import { OpenDemos } from "../../features/auth/AuthAside";
 import { appEnv } from "../../config/env";
 import { messageFor } from "../../lib/messages";
@@ -46,6 +47,17 @@ export default function PhoneEntry() {
   return (
     <Screen
       aside={<OpenDemos />}
+      edges={twoPane ? ["top", "bottom", "left", "right"] : ["bottom", "left", "right"]}
+      header={
+        twoPane ? undefined : (
+          <HeroPhotoHeader
+            source={heroPhotos.codingDemo}
+            alt="Hyderabad learners attending a live coding demo batch"
+            height={118}
+            badge="FYT · Try free before paying"
+          />
+        )
+      }
       footer={
         <View style={styles.footer}>
           <Button label="Send code" onPress={submit} disabled={!valid} loading={send.isPending} />

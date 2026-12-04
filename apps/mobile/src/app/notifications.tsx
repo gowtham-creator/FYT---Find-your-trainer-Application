@@ -1,7 +1,7 @@
 import { useRouter } from "expo-router";
 import { Fragment } from "react";
 import { Pressable, ScrollView, StyleSheet, View } from "react-native";
-import { Eyebrow, Hairline, Page, TopBar, Txt } from "../components";
+import { Avatar, Eyebrow, Hairline, Icon, Page, TopBar, Txt } from "../components";
 import { NOTIFICATIONS } from "../fixtures";
 import { useUiStore } from "../session/uiStore";
 import { font, useColumn, useLayout, usePalette } from "../theme";
@@ -43,6 +43,13 @@ export default function NotificationsScreen() {
                       ]}
                     >
                       <View style={[styles.dot, { backgroundColor: unread ? p.accent : "transparent" }]} />
+                      {n.title.includes("Priya") || n.body.includes("Priya") ? (
+                        <Avatar name="Priya Raman" size={40} />
+                      ) : (
+                        <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: unread ? p.accentSoft : p.sunken, alignItems: "center", justifyContent: "center" }}>
+                          <Icon name={n.title.toLowerCase().includes("meet") ? "video" : "calendar"} size={20} color={unread ? p.accent : p.ink2} />
+                        </View>
+                      )}
                       <View style={styles.flex}>
                         <Txt variant="label" tone={unread ? "ink" : "ink2"}>
                           {n.title}

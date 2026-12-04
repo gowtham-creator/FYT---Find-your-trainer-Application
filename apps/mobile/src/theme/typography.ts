@@ -11,11 +11,13 @@
 import type { TextStyle } from "react-native";
 
 export const font = {
-  sans: "OpenSauceOne-Regular",
-  sansMedium: "OpenSauceOne-Medium",
-  sansSemi: "OpenSauceOne-SemiBold",
-  /** Kept for older screens: display copy is Open Sauce SemiBold. */
-  display: "OpenSauceOne-SemiBold",
+  sans: "Figtree_400Regular",
+  sansMedium: "Figtree_500Medium",
+  sansSemi: "Figtree_600SemiBold",
+  sansBold: "Figtree_700Bold",
+  /** Editorial display titles pair Source Serif 4 with crisp Figtree UI copy. */
+  display: "SourceSerif4_600SemiBold",
+  displayBold: "SourceSerif4_700Bold",
   mono: "JetBrainsMono_400Regular",
   monoMedium: "JetBrainsMono_500Medium",
 } as const;
@@ -55,17 +57,17 @@ const tab: TextStyle["fontVariant"] = ["tabular-nums"];
  * course names hold to two lines on a 375 pt phone.
  */
 const base = {
-  display: { fontFamily: font.sansSemi, fontSize: 30, lineHeight: 36, letterSpacing: -0.6 },
-  h1: { fontFamily: font.sansSemi, fontSize: 26, lineHeight: 32, letterSpacing: -0.5 },
-  h2: { fontFamily: font.sansSemi, fontSize: 20, lineHeight: 26, letterSpacing: -0.2 },
-  h3: { fontFamily: font.sansMedium, fontSize: 17, lineHeight: 23, letterSpacing: -0.1 },
+  display: { fontFamily: font.display, fontSize: 34, lineHeight: 40, letterSpacing: -0.8 },
+  h1: { fontFamily: font.display, fontSize: 28, lineHeight: 34, letterSpacing: -0.6 },
+  h2: { fontFamily: font.sansSemi, fontSize: 21, lineHeight: 27, letterSpacing: -0.3 },
+  h3: { fontFamily: font.sansSemi, fontSize: 17, lineHeight: 23, letterSpacing: -0.1 },
   bodyLg: { fontFamily: font.sans, fontSize: 16, lineHeight: 24 },
   body: { fontFamily: font.sans, fontSize: 15, lineHeight: 22 },
   label: { fontFamily: font.sansMedium, fontSize: 15, lineHeight: 20 },
   meta: { fontFamily: font.sans, fontSize: 14, lineHeight: 20 },
   caption: { fontFamily: font.sansMedium, fontSize: 13, lineHeight: 18 },
-  micro: { fontFamily: font.sansMedium, fontSize: 13, lineHeight: 18 },
-  tab: { fontFamily: font.sansMedium, fontSize: 12, lineHeight: 16 },
+  micro: { fontFamily: font.sansSemi, fontSize: 12, lineHeight: 16, letterSpacing: 0.4 },
+  tab: { fontFamily: font.sansSemi, fontSize: 12, lineHeight: 16 },
   /** Large mono time inside the perforated Azure / Light ticket (screens.html .ticket .big). */
   monoTicket: { fontFamily: font.monoMedium, fontSize: 40, lineHeight: 44, letterSpacing: -1, fontVariant: tab },
   /** The one big number on a screen: tonight's time, the confirmed slot. */

@@ -1,7 +1,7 @@
 import { useRouter } from "expo-router";
 import { Fragment, useState } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
-import { Card, Eyebrow, LargeTitle, Page, Progress, RailItem, Segmented, SplitView, StatusTag, TextLink, Txt } from "../../components";
+import { Avatar, Card, Eyebrow, LargeTitle, Page, Progress, RailItem, Segmented, SplitView, StatusTag, TextLink, Txt } from "../../components";
 import { SessionDetail } from "../../features/bookings/SessionDetail";
 import { BATCH, PAST } from "../../fixtures";
 import { useUiStore } from "../../session/uiStore";
@@ -77,11 +77,16 @@ export default function Bookings() {
                         active={s.status === "Link ready"}
                         onPress={() => open(s.id)}
                       >
-                        <Txt variant="label">{s.title}</Txt>
-                        <Txt variant="meta" tone="ink2" numberOfLines={1}>
-                          {s.context}
-                        </Txt>
-                        <StatusTag label={statusLabel(s.status, s.with)} dotColor={dotColor} />
+                        <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+                          <View style={{ flex: 1, minWidth: 0 }}>
+                            <Txt variant="label">{s.title}</Txt>
+                            <Txt variant="meta" tone="ink2" numberOfLines={1}>
+                              {s.context}
+                            </Txt>
+                            <StatusTag label={statusLabel(s.status, s.with)} dotColor={dotColor} />
+                          </View>
+                          <Avatar name={s.with} size={40} />
+                        </View>
                       </RailItem>
                     </View>
                   );
@@ -137,7 +142,7 @@ export default function Bookings() {
 }
 
 const styles = StyleSheet.create({
-  pb: { paddingBottom: 32 },
+  pb: { paddingBottom: 110 },
   regular: { fontFamily: font.sans },
   batchWrap: { paddingTop: 18 },
   mt2: { marginTop: 2 },

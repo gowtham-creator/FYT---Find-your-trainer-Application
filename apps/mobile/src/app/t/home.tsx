@@ -5,8 +5,8 @@ import {
   Button,
   Card,
   FadeUp,
+  GlassIconButton,
   Icon,
-  IconButton,
   LiveDot,
   Page,
   RailItem,
@@ -46,7 +46,7 @@ export default function TrainerHomeScreen() {
             </Txt>
           </View>
           <View>
-            <IconButton name="bell" label="Notifications" onPress={() => router.push("/notifications" as never)} />
+            <GlassIconButton name="bell" label="Notifications" onPress={() => router.push("/notifications" as never)} />
             {unreadCount > 0 ? <View style={[styles.dot, { backgroundColor: p.accent, borderColor: p.paper }]} /> : null}
           </View>
         </FadeUp>
@@ -148,7 +148,7 @@ export default function TrainerHomeScreen() {
 const styles = StyleSheet.create({
   flex: { flex: 1, minWidth: 0 },
   regular: { fontFamily: font.sans },
-  pb: { paddingBottom: 32 },
+  pb: { paddingBottom: 110 },
   topRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingTop: 10, paddingBottom: 14, gap: 12 },
   dot: { position: "absolute", top: 9, right: 10, width: 8, height: 8, borderRadius: 4, borderWidth: 2 },
   kicker: { flexDirection: "row", alignItems: "center", gap: 6 },
