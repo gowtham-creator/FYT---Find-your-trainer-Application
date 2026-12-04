@@ -159,7 +159,7 @@ const styles = StyleSheet.create({
   scroll: { flexGrow: 1, paddingBottom: 32 },
   firstEyebrow: { paddingTop: 8 },
   signOutGroup: { marginTop: 22 },
-  version: { fontSize: 12, textAlign: "center", marginTop: "auto", paddingTop: 32, paddingBottom: 8 },
+  version: { fontSize: 12, lineHeight: 16, textAlign: "center", marginTop: "auto", paddingTop: 32, paddingBottom: 8 },
   scrim: { flex: 1, justifyContent: "flex-end" },
   sheet: { borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet, paddingTop: 10, paddingBottom: 28 },
   grab: { width: 36, height: 5, borderRadius: 3, alignSelf: "center", marginBottom: 12 },

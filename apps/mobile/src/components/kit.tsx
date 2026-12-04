@@ -184,7 +184,7 @@ export function KvRow({ label, right, last }: { label: string; right: ReactNode;
   const p = usePalette();
   return (
     <View style={[styles.kv, !last && { borderBottomWidth: 1, borderBottomColor: p.line }]}>
-      <Txt variant="body" tone="ink2">
+      <Txt variant="body" tone="ink2" style={styles.kvLabel}>
         {label}
       </Txt>
       <View style={styles.kvRight}>{right}</View>
@@ -491,7 +491,7 @@ export function Page({ children, bottom, bleedTop }: { children: ReactNode; bott
   );
 }
 
-/** Sentence-case kicker above a title (Open Sauce, never mono). */
+/** Sentence-case kicker above a title (Figtree, never mono). */
 export function Kicker({ children, tone = "ink3", style }: { children: string; tone?: "ink3" | "accent" | "onAccentSoft"; style?: ViewStyle }) {
   return (
     <View style={style}>
@@ -562,15 +562,16 @@ const styles = StyleSheet.create({
   largeTitle: { flexDirection: "row", alignItems: "center", paddingTop: 8, paddingBottom: 12, gap: 12 },
   actions: { flexDirection: "row", alignItems: "center" },
   iconBtn: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
-  topBar: { height: 52, flexDirection: "row", alignItems: "center", gap: 4 },
+  topBar: { minHeight: 52, flexDirection: "row", alignItems: "center", gap: 4 },
   topTitle: { flex: 1, textAlign: "center" },
   topRight: { minWidth: 44, justifyContent: "flex-end" },
   section: { flexDirection: "row", alignItems: "baseline", gap: 12, paddingTop: 28, paddingBottom: 12 },
   row: { flexDirection: "row", alignItems: "center", gap: 14, minHeight: 54, paddingVertical: 14 },
   rowValue: { maxWidth: "45%", textAlign: "right" },
-  kv: { flexDirection: "row", justifyContent: "space-between", alignItems: "baseline", paddingVertical: 12 },
-  kvRight: { flexDirection: "row", alignItems: "center", gap: 8 },
-  pill: { flexDirection: "row", alignItems: "center", gap: 4, alignSelf: "flex-start", paddingHorizontal: 8, paddingVertical: 3, borderRadius: radius.pill },
+  kv: { flexDirection: "row", justifyContent: "space-between", alignItems: "baseline", gap: 12, paddingVertical: 12 },
+  kvLabel: { flexShrink: 1 },
+  kvRight: { flexDirection: "row", alignItems: "center", gap: 8, flexShrink: 1 },
+  pill: { flexDirection: "row", alignItems: "center", gap: 4, alignSelf: "flex-start", paddingHorizontal: 10, paddingVertical: 4, borderRadius: radius.pill },
   tag: { flexDirection: "row", alignItems: "center", gap: 6, marginTop: 4 },
   tagDot: { width: 6, height: 6, borderRadius: 3 },
   progress: { height: 4, borderRadius: 2, overflow: "hidden", flexDirection: "row" },
@@ -596,9 +597,9 @@ const styles = StyleSheet.create({
   radio: { width: 22, height: 22, borderRadius: 11 },
   sticky: { flexDirection: "row", alignItems: "center", gap: 16, paddingTop: 12, borderTopWidth: 1 },
   tabStrip: { borderBottomWidth: 1 },
-  tab: { height: 42, justifyContent: "center", borderBottomWidth: 2 },
-  segTrack: { flexDirection: "row", padding: 3, borderRadius: radius.r10, height: 40, gap: 2 },
-  seg: { flex: 1, alignItems: "center", justifyContent: "center", borderRadius: 8, borderColor: "transparent", borderWidth: 1 },
+  tab: { minHeight: 42, paddingVertical: 8, justifyContent: "center", borderBottomWidth: 2 },
+  segTrack: { flexDirection: "row", padding: 3, borderRadius: radius.r10, minHeight: 40, gap: 2 },
+  seg: { flex: 1, alignItems: "center", justifyContent: "center", paddingVertical: 6, borderRadius: 8, borderColor: "transparent", borderWidth: 1 },
   segOn: { shadowColor: "#0F1B3D", shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.08, shadowRadius: 2, elevation: 1 },
   splitRow: { flex: 1, flexDirection: "row" },
   facts: { flexDirection: "row", borderTopWidth: 1, borderBottomWidth: 1 },

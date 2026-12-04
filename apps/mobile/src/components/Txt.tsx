@@ -19,7 +19,7 @@ export function Txt({ variant = "body", tone = "ink", mono, style, maxFontSizeMu
     <Text
       {...rest}
       maxFontSizeMultiplier={maxFontSizeMultiplier ?? maxScale[variant]}
-      style={[base, { color: p[tone as keyof Palette] }, mono && { fontFamily: medium ? font.monoMedium : font.mono, fontVariant: ["tabular-nums"], letterSpacing: 0 }, style]}
+      style={[base, { color: p[tone as keyof Palette], includeFontPadding: false }, mono && { fontFamily: medium ? font.monoMedium : font.mono, fontVariant: ["tabular-nums"], letterSpacing: 0 }, style]}
     />
   );
 }

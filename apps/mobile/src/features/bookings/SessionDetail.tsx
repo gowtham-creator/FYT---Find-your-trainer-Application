@@ -164,7 +164,7 @@ const styles = StyleSheet.create({
   statusRow: { flexDirection: "row", alignItems: "center", gap: 8 },
   dot: { width: 6, height: 6, borderRadius: 3 },
   timeRow: { flexDirection: "row", alignItems: "baseline", gap: 10, marginTop: 10 },
-  period: { fontSize: 15, fontFamily: font.mono },
+  period: { fontSize: 15, lineHeight: 20, fontFamily: font.mono },
   title: { marginTop: 10 },
   kvSection: { marginTop: 20 },
   copyRow: { flexDirection: "row", alignItems: "center", gap: 8 },

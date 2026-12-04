@@ -20,7 +20,7 @@ export default function TrainerTabs() {
         headerShown: false,
         tabBarActiveTintColor: p.accent,
         tabBarInactiveTintColor: p.ink3,
-        tabBarLabelStyle: { fontFamily: font.sansSemi, fontSize: 12, lineHeight: 15 },
+        tabBarLabelStyle: { fontFamily: font.sansSemi, fontSize: 12, lineHeight: 16 },
         sceneStyle: { backgroundColor: p.paper },
       }}
     >

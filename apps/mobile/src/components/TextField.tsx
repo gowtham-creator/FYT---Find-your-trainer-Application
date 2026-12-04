@@ -59,5 +59,5 @@ export const TextField = forwardRef<ComponentRef<typeof TextInput>, Props>(funct
 const styles = StyleSheet.create({
   wrap: { gap: 8 },
   box: { minHeight: 52, borderRadius: radius.control, flexDirection: "row", alignItems: "center", paddingHorizontal: 16, gap: 10 },
-  input: { flex: 1, fontSize: 16, paddingVertical: 14 },
+  input: { flex: 1, fontSize: 16, lineHeight: 22, includeFontPadding: false, paddingVertical: 14 },
 });

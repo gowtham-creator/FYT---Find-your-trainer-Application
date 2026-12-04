@@ -75,7 +75,7 @@ const styles = StyleSheet.create({
   row: { flexDirection: "row", gap: 14, paddingVertical: 16, alignItems: "flex-start" },
   body: { flex: 1, minWidth: 0, gap: 2 },
   tags: { flexDirection: "row", flexWrap: "wrap", gap: 6, marginTop: 4 },
-  tagPill: { paddingHorizontal: 8, paddingVertical: 2, borderRadius: radius.pill },
+  tagPill: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: radius.pill },
   facts: { flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", gap: 12, marginTop: 6 },
   flex: { flexShrink: 1 },
 });

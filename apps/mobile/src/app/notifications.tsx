@@ -80,5 +80,5 @@ const styles = StyleSheet.create({
   firstEyebrow: { paddingTop: 8 },
   row: { flexDirection: "row", alignItems: "flex-start", gap: 12, paddingVertical: 14 },
   dot: { width: 6, height: 6, borderRadius: 3, marginTop: 8 },
-  time: { fontSize: 12, marginTop: 4, fontFamily: font.mono },
+  time: { fontSize: 12, lineHeight: 16, marginTop: 4, fontFamily: font.mono },
 });

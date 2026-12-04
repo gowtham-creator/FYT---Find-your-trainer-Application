@@ -1,12 +1,12 @@
 /**
- * Mobile type system (docs/MOBILE-DESIGN.md §3). Two families, two jobs:
- * Open Sauce One for words, JetBrains Mono only for numbers people read off
- * the screen (times, dates, fees, refs, counts, phone numbers). Weight is
- * chosen by family name, never fontWeight (Android has no synthetic weights).
+ * Mobile type system (docs/MOBILE-DESIGN.md §3). Three families, clear roles:
+ * Source Serif 4 for editorial display/h1 titles, Figtree for UI copy, and
+ * JetBrains Mono only for numbers people read off the screen (times, dates,
+ * fees, refs, counts, phone numbers). Weight is chosen by family name, never
+ * fontWeight (Android has no synthetic weights).
  *
- * Steps run 12 · 13 · 15 · 17 · 20 · 26 · 32, each at least ~1.15x the last,
- * with the big jumps (17 → 20 → 26 → 32) carrying the hierarchy. Tracking
- * tightens as size grows. Group labels stay in sentence case.
+ * Steps run 12 · 13 · 14 · 15 · 16 · 17 · 21 · 28 · 34, with tracking
+ * tightening as size grows. Group labels stay in sentence case.
  */
 import type { TextStyle } from "react-native";
 

@@ -105,7 +105,7 @@ export function FloatingGlassDock({ state, descriptors, emitter, navigateToTab, 
                     color,
                     fontFamily: focused ? font.sansSemi : font.sansMedium,
                     fontSize: 12,
-                    lineHeight: 15,
+                    lineHeight: 16,
                   }}
                 >
                   {label}
@@ -206,7 +206,7 @@ const styles = StyleSheet.create({
   dock: {
     width: "100%",
     maxWidth: 420,
-    height: 64,
+    minHeight: 64,
     borderRadius: 32,
     borderWidth: 1,
     overflow: "hidden",
@@ -224,7 +224,8 @@ const styles = StyleSheet.create({
   },
   tabItem: {
     flex: 1,
-    height: 48,
+    minHeight: 48,
+    paddingVertical: 6,
     borderRadius: radius.r24,
     alignItems: "center",
     justifyContent: "center",

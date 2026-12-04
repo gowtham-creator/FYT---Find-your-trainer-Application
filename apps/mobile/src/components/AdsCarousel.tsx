@@ -224,7 +224,7 @@ const styles = StyleSheet.create({
   dot: { height: 6, borderRadius: 3 },
   card: {
     width: CARD_WIDTH,
-    height: 164,
+    minHeight: 164,
     borderRadius: radius.r20,
     borderWidth: 1,
     overflow: "hidden",
@@ -243,7 +243,7 @@ const styles = StyleSheet.create({
     paddingVertical: 5,
     borderRadius: radius.pill,
   },
-  badgeText: { color: "#FFFFFF", fontSize: 12, lineHeight: 14, fontFamily: font.sansSemi },
+  badgeText: { color: "#FFFFFF", fontSize: 12, lineHeight: 16, fontFamily: font.sansSemi },
   copy: { gap: 3 },
   title: { color: "#FFFFFF", fontFamily: font.sansSemi },
   sub: { color: "rgba(255,255,255,0.86)", fontFamily: font.sans },
@@ -259,5 +259,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 6,
   },
-  ctaLabel: { color: "#FFFFFF", fontFamily: font.sansSemi, fontSize: 12, lineHeight: 14 },
+  ctaLabel: { color: "#FFFFFF", fontFamily: font.sansSemi, fontSize: 12, lineHeight: 16 },
 });

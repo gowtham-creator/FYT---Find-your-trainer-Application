@@ -184,7 +184,7 @@ const styles = StyleSheet.create({
   head: { gap: 10, paddingTop: 28, paddingBottom: 24 },
   tick: { width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center", marginBottom: 8 },
   when: { flexDirection: "row", alignItems: "baseline", gap: 10, marginTop: 8 },
-  whenMeta: { fontSize: 15, fontFamily: font.mono },
+  whenMeta: { fontSize: 15, lineHeight: 20, fontFamily: font.mono },
   copyRow: { flexDirection: "row", alignItems: "center", gap: 8 },
   footer: { gap: 16, paddingTop: 12, paddingBottom: 16 },
   backLink: { alignItems: "center" },

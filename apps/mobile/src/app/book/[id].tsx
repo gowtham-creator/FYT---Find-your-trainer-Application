@@ -183,7 +183,7 @@ export default function PickTime() {
                 },
               ]}
             >
-              <Txt variant="caption" style={{ color: on ? p.onInk : p.ink3, fontSize: 12 }}>
+              <Txt variant="caption" style={{ color: on ? p.onInk : p.ink3, fontSize: 12, lineHeight: 16 }}>
                 {d.dow}
               </Txt>
               <Txt variant="monoLg" style={{ color: on ? p.onInk : p.ink }}>
@@ -395,5 +395,5 @@ const styles = StyleSheet.create({
   takenBanner: { marginBottom: 18 },
   part: { gap: 8, paddingBottom: 18 },
   grid: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  slot: { height: 44, borderRadius: radius.r10, borderWidth: 1, alignItems: "center", justifyContent: "center" },
+  slot: { minHeight: 44, paddingVertical: 8, paddingHorizontal: 6, borderRadius: radius.r10, borderWidth: 1, alignItems: "center", justifyContent: "center" },
 });
