@@ -2,8 +2,8 @@ import * as Haptics from "expo-haptics";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useState, type ReactNode } from "react";
 import { Platform, ScrollView, StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
-import { Avatar, Banner, Button, FadeUp, Page, PressScale, Segmented, SplitView, StickyBar, TopBar, Txt } from "../../components";
-import { buildSlotTakenFallback, slotKey, type SlotFallbackResult } from "../../features/booking/slotHelpers";
+import { Avatar, Banner, Button, FadeUp, Hairline, Page, PressScale, RadioDot, Segmented, SplitView, StickyBar, TopBar, Txt } from "../../components";
+import { buildSlotTakenFallback, findAvailableTrainersForSlot, slotKey, type SlotFallbackResult } from "../../features/booking/slotHelpers";
 import { courseById, DAYS, SLOTS, TAKEN } from "../../fixtures";
 import { useUiStore } from "../../session/uiStore";
 import { font, radius, useColumn, useLayout, usePalette, useTwoPane } from "../../theme";
@@ -20,6 +20,9 @@ function DayWrap({ twoPane, style, children }: { twoPane: boolean; style: StyleP
 const tick = () => {
   if (Platform.OS !== "web") void Haptics.selectionAsync();
 };
+
+const nextBookingId = () => `b-${Date.now()}`;
+const nextBookingRef = () => `FYT-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
 
 /**
  * S13 Pick a time + S15 Slot-just-taken error handling.
@@ -39,6 +42,8 @@ export default function PickTime() {
 
   const initialDay = DAYS.find((d) => d.open && d.date === 19)?.key ?? DAYS.find((d) => d.open)!.key;
   const [mode, setMode] = useState<"Online" | "Classroom">("Online");
+  const [pickTimeFirst, setPickTimeFirst] = useState(false);
+  const [selectedFallbackId, setSelectedFallbackId] = useState<string | null>(null);
   const [day, setDay] = useState(initialDay);
   const [slot, setSlot] = useState<string | null>("7:00 pm");
   const [extraTaken, setExtraTaken] = useState<Set<string>>(() => new Set());
@@ -50,6 +55,10 @@ export default function PickTime() {
   const cols = Math.min(3, Math.max(3, Math.floor((paneWidth - gutter * 2) / 96)));
   const chosen = DAYS[day] ?? DAYS[0];
   const pad = { paddingHorizontal: gutter };
+  const primaryUnavailable = Boolean(slot && (TAKEN.has(slot) || extraTaken.has(slotKey(day, slot)) || slotTaken || pickTimeFirst));
+  const altTrainers = slot && primaryUnavailable ? findAvailableTrainersForSlot(slot, course.trainerId) : [];
+  const chosenFallback = altTrainers.find((t) => t.id === selectedFallbackId) ?? (primaryUnavailable && altTrainers.length > 0 ? altTrainers[0] : undefined);
+  const activeTrainerName = chosenFallback ? chosenFallback.name : course.trainer;
 
   const triggerSlotTaken = (takenDay: number, takenSlot: string) => {
     const nextTaken = new Set(extraTaken);
@@ -69,8 +78,8 @@ export default function PickTime() {
       return;
     }
 
-    const bookingId = `b-${Date.now()}`;
-    const ref = `FYT-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
+    const bookingId = nextBookingId();
+    const ref = nextBookingRef();
     const [timeShort = slot, ampm = "pm"] = slot.split(" ");
     const endHour = ((Number.parseInt(timeShort.split(":")[0] ?? "7", 10) % 12) + 1) || 12;
     const endTime = `${endHour}:00 ${ampm}`;
@@ -87,7 +96,7 @@ export default function PickTime() {
       title: course.title,
       context: `Free demo · ${course.institute}`,
       batchLabel: "60 min demo",
-      with: course.trainer,
+      with: activeTrainerName,
       kind: "Free demo",
       where: mode === "Online" ? "Google Meet" : `${course.institute}, ${course.area}`,
       roomOpens: "10 min before",
@@ -105,13 +114,25 @@ export default function PickTime() {
   const who = (
     <FadeUp index={0} style={[styles.summary, pad]}>
       <View style={styles.trainer}>
-        <Avatar name={course.trainer} />
+        <Avatar name={activeTrainerName} />
         <View style={styles.flex}>
           <Txt variant="label">{course.title}</Txt>
           <Txt variant="meta" tone="ink2" numberOfLines={1}>
-            {course.trainer} · 60 min demo
+            {activeTrainerName}, 60 min free demo · {course.institute}
           </Txt>
         </View>
+      </View>
+      <View style={styles.modeSwitchWrap}>
+        <Segmented
+          options={["Book with trainer", "Pick a time first"] as const}
+          value={pickTimeFirst ? "Pick a time first" : "Book with trainer"}
+          onChange={(v) => {
+            tick();
+            const next = v === "Pick a time first";
+            setPickTimeFirst(next);
+            if (!next) setSelectedFallbackId(null);
+          }}
+        />
       </View>
     </FadeUp>
   );
@@ -176,34 +197,36 @@ export default function PickTime() {
   );
 
   const renderSlotButton = (dayKey: number, t: string) => {
-    const isTaken = TAKEN.has(t) || extraTaken.has(slotKey(dayKey, t)) || slotTaken?.takenKey === slotKey(dayKey, t);
-    const on = day === dayKey && slot === t && !isTaken;
+    const isPrimaryTaken = TAKEN.has(t) || extraTaken.has(slotKey(dayKey, t)) || slotTaken?.takenKey === slotKey(dayKey, t);
+    const hasFallback = findAvailableTrainersForSlot(t, course.trainerId).length > 0;
+    const isBlocked = isPrimaryTaken && (!pickTimeFirst || !hasFallback);
+    const on = day === dayKey && slot === t && !isBlocked;
     return (
       <PressScale
         key={`${dayKey}-${t}`}
-        disabled={isTaken}
+        disabled={isBlocked}
         onPress={() => {
           tick();
           setDay(dayKey);
           setSlot(t);
         }}
         accessibilityRole="radio"
-        accessibilityState={{ selected: on, disabled: isTaken }}
-        accessibilityLabel={`${t}${isTaken ? ", full" : ""}`}
+        accessibilityState={{ selected: on, disabled: isBlocked }}
+        accessibilityLabel={`${t}${isBlocked ? ", full" : isPrimaryTaken ? ", alternative trainers available" : ""}`}
         style={[
           styles.slot,
           {
             width: `${100 / cols - 2.2}%`,
-            borderColor: on ? p.ink : isTaken ? p.line : p.lineStrong,
-            backgroundColor: on ? p.ink : isTaken ? "transparent" : p.surface,
+            borderColor: on ? p.ink : isBlocked ? p.line : p.lineStrong,
+            backgroundColor: on ? p.ink : isBlocked ? "transparent" : p.surface,
           },
         ]}
       >
         <Txt
           variant="mono"
           style={{
-            color: on ? p.onInk : isTaken ? p.ink3 : p.ink,
-            textDecorationLine: isTaken ? "line-through" : "none",
+            color: on ? p.onInk : isBlocked ? p.ink3 : p.ink,
+            textDecorationLine: isBlocked ? "line-through" : "none",
           }}
         >
           {t}
@@ -211,6 +234,48 @@ export default function PickTime() {
       </PressScale>
     );
   };
+
+  const fallbackStrip =
+    altTrainers.length > 0 && slot ? (
+      <View style={[styles.fallbackWrap, pad]}>
+        <Banner tone="info" icon="info">
+          {course.trainer} is booked at {slot} on {chosen.dow} {chosen.date}. {altTrainers.length}{" "}
+          {altTrainers.length === 1 ? "trainer is" : "trainers are"} free at this exact time.
+        </Banner>
+        <Txt variant="caption" tone="ink3" style={styles.fallbackTitle}>
+          Available at {slot} · {chosen.label.replace(",", "")}
+        </Txt>
+        <View style={[styles.fallbackCard, { backgroundColor: p.surface, borderColor: p.line }]}>
+          {altTrainers.map((t, i) => {
+            const on = chosenFallback?.id === t.id;
+            return (
+              <View key={t.id}>
+                <PressScale
+                  accessibilityRole="radio"
+                  accessibilityState={{ selected: on }}
+                  accessibilityLabel={`${t.name}, ${t.yearsTeaching} years, ${t.modeLabel}, rating ${t.rating.toFixed(1)}`}
+                  onPress={() => {
+                    tick();
+                    setSelectedFallbackId(t.id);
+                  }}
+                  style={styles.fallbackRow}
+                >
+                  <Avatar name={t.name} size={40} />
+                  <View style={styles.flex}>
+                    <Txt variant="label">{t.name}</Txt>
+                    <Txt variant="meta" tone="ink2">
+                      {t.yearsTeaching} yrs, {t.modeLabel} · {t.rating.toFixed(1)}
+                    </Txt>
+                  </View>
+                  <RadioDot selected={on} />
+                </PressScale>
+                {i < altTrainers.length - 1 ? <Hairline inset={52} /> : null}
+              </View>
+            );
+          })}
+        </View>
+      </View>
+    ) : null;
 
   const slots = (
     <FadeUp index={3}>
@@ -245,6 +310,7 @@ export default function PickTime() {
           </Txt>
         </>
       )}
+      {fallbackStrip}
     </FadeUp>
   );
 
@@ -254,10 +320,10 @@ export default function PickTime() {
         slot ? (
           <View>
             <Txt variant="caption" tone="ink3" style={styles.regular}>
-              Your demo
-            </Txt>
-            <Txt variant="mono" numberOfLines={1}>
               {chosen.label.replace(",", "")} · {slot}
+            </Txt>
+            <Txt variant="label" numberOfLines={1}>
+              {activeTrainerName}
             </Txt>
           </View>
         ) : (
@@ -266,7 +332,7 @@ export default function PickTime() {
           </Txt>
         )
       }
-      right={<Button label="Confirm demo" size="lg" block={false} disabled={!slot} onPress={confirmDemo} />}
+      right={<Button label={slot ? `Book ${slot}` : "Confirm demo"} size="lg" block={false} disabled={!slot} onPress={confirmDemo} />}
     />
   );
 
@@ -313,8 +379,13 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   regular: { fontFamily: font.sans },
   pb: { paddingBottom: 32 },
-  summary: { paddingTop: 4, paddingBottom: 18 },
+  summary: { paddingTop: 4, paddingBottom: 18, gap: 12 },
   trainer: { flexDirection: "row", alignItems: "center", gap: 12 },
+  modeSwitchWrap: { marginTop: 2 },
+  fallbackWrap: { paddingTop: 18, gap: 10 },
+  fallbackTitle: { fontFamily: font.sansMedium, marginTop: 2 },
+  fallbackCard: { borderRadius: radius.r14, borderWidth: 1, paddingHorizontal: 14 },
+  fallbackRow: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 12 },
   block: { gap: 8 },
   monthLabel: { fontFamily: font.sansMedium, paddingTop: 22 },
   days: { gap: 6, paddingTop: 10, paddingBottom: 20 },

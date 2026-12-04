@@ -1,0 +1,138 @@
+/* Hallmark v2.0.0 shape=Workbench theme=fyt-azure-paper genre=editorial job=book-free-demo hero=Stage signature=live-week-slot-picker-and-exploded-architecture */
+/* critique: Hyderabad public discovery site for FYT (Find Your Trainer) with Azure-on-paper clarity, zero invented metrics, and tactile Hairline engineering models */
+
+@font-face {
+  font-family: 'Open Sauce One';
+  src: url('/fonts/OpenSauceOne-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Open Sauce One';
+  src: url('/fonts/OpenSauceOne-Medium.ttf') format('truetype');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Open Sauce One';
+  src: url('/fonts/OpenSauceOne-SemiBold.ttf') format('truetype');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Open Sauce One';
+  src: url('/fonts/OpenSauceOne-Bold.ttf') format('truetype');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --fyt-paper: #f5f7fb;
+  --fyt-surface: #ffffff;
+  --fyt-sunken: #eef1f7;
+  --fyt-navy-deep: #0b1328;
+  --fyt-navy-surface: #0f1b3d;
+  --fyt-navy-hi: #6fa0ff;
+  --fyt-navy-edge: #f1f5ff;
+  --fyt-navy-mid: #9fb4de;
+  --fyt-navy-lo: #31477d;
+  --fyt-ink: #0f1b3d;
+  --fyt-ink-2: #475472;
+  --fyt-ink-3: #636b88;
+  --fyt-azure: #1e4fb8;
+  --fyt-azure-hover: #1a45a0;
+  --fyt-azure-soft: #e8effc;
+  --fyt-teal: #0e9f8e;
+  --fyt-teal-soft: #e6f7f5;
+  --fyt-teal-ink: #0a6f63;
+  --fyt-line: #e3e7ef;
+  --fyt-line-strong: #cdd3df;
+  --fyt-font-sans: 'Open Sauce One', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --fyt-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --hairline-plate: var(--fyt-surface);
+  --hairline-hi: var(--fyt-azure);
+  --hairline-edge: var(--fyt-ink);
+  --hairline-mid: var(--fyt-ink-2);
+  --hairline-lo: var(--fyt-line-strong);
+  --hairline-stroke: 1.05;
+  caret-color: var(--fyt-azure);
+  scrollbar-color: var(--fyt-line-strong) var(--fyt-paper);
+}
+
+::selection {
+  background-color: var(--fyt-azure-soft);
+  color: var(--fyt-ink);
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  overflow-x: clip;
+  background-color: var(--fyt-paper);
+  color: var(--fyt-ink);
+  font-family: var(--fyt-font-sans);
+  -webkit-font-smoothing: antialiased;
+  scroll-behavior: smooth;
+}
+
+*:focus-visible {
+  outline: 2px solid var(--fyt-azure);
+  outline-offset: 2px;
+  transition: none;
+}
+
+.fyt-mono {
+  font-family: var(--fyt-font-mono);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.fyt-hairline-paper {
+  --hairline-plate: var(--fyt-paper);
+}
+
+.fyt-hairline-sunken {
+  --hairline-plate: var(--fyt-sunken);
+}
+
+.fyt-hairline-surface {
+  --hairline-plate: var(--fyt-surface);
+}
+
+.fyt-hairline-navy {
+  --hairline-plate: var(--fyt-navy-surface);
+  --hairline-hi: var(--fyt-navy-hi);
+  --hairline-edge: var(--fyt-navy-edge);
+  --hairline-mid: var(--fyt-navy-mid);
+  --hairline-lo: var(--fyt-navy-lo);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html,
+  body {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

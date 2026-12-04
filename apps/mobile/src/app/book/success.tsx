@@ -91,7 +91,7 @@ export default function BookingConfirmed() {
         top={
           <View>
             <Txt variant="caption" tone="ink3">
-              Free demo · 60 min · {mode === "Online" ? "Google Meet" : "Classroom"}
+              Free demo, 60 min · {mode === "Online" ? "Google Meet" : "Classroom"}
             </Txt>
             <View style={styles.when}>
               <Txt variant="monoTicket" tone="ink">

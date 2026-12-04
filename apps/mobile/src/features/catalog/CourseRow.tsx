@@ -1,17 +1,21 @@
 import { StyleSheet, View } from "react-native";
 import { Hairline, PressScale, Txt } from "../../components";
 import { inr, type Course } from "../../fixtures";
-import { font, useLayout, usePalette } from "../../theme";
+import { font, radius, useLayout, usePalette } from "../../theme";
 
 /**
- * Date-lead CourseRow (v3): next batch day & month in a 44 px left column
- * (no CodeTile slop), title, institute + area, and mono facts with fee right.
+ * Date-lead CourseRow (v3/v4): next batch day & month in a 44 px left column,
+ * title, institute + area, optional specialisation/certification tags, and mono
+ * facts with fee right.
  */
 export function CourseRow({ course, onPress, selected, last }: { course: Course; onPress: () => void; selected?: boolean; last?: boolean }) {
   const p = usePalette();
   const { gutter } = useLayout();
   const [dayNum = "", month = ""] = course.nextBatch.split(" ");
   const modeText = course.mode === "Online + Class" ? "online or class" : course.mode.toLowerCase();
+  const tags: string[] = [];
+  if (course.isSpecialisation) tags.push("Specialisation");
+  if (course.certificationIncluded) tags.push("Certification included");
 
   return (
     <View style={{ backgroundColor: selected ? p.accentSoft : "transparent" }}>
@@ -20,7 +24,7 @@ export function CourseRow({ course, onPress, selected, last }: { course: Course;
         scaleTo={0.985}
         accessibilityRole="button"
         accessibilityState={{ selected }}
-        accessibilityLabel={`${course.title}, ${course.institute}, ${course.area}. ${course.mode}. ${course.weeks} weeks, next batch ${course.nextBatch}. Fee ${inr(course.fee)}.`}
+        accessibilityLabel={`${course.title}, ${course.level}, ${course.institute}, ${course.area}. ${course.mode}. ${course.weeks} weeks, next batch ${course.nextBatch}. Course fee ${inr(course.fee)} paid at institute, demo is free.`}
         style={[styles.row, { paddingHorizontal: gutter }]}
       >
         <View style={styles.date} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
@@ -38,9 +42,20 @@ export function CourseRow({ course, onPress, selected, last }: { course: Course;
           <Txt variant="meta" tone="ink2" numberOfLines={1}>
             {course.institute}, {course.area}
           </Txt>
+          {tags.length > 0 ? (
+            <View style={styles.tags}>
+              {tags.map((tag) => (
+                <View key={tag} style={[styles.tagPill, { backgroundColor: tag === "Specialisation" ? p.accentSoft : p.sunken }]}>
+                  <Txt variant="caption" style={{ color: tag === "Specialisation" ? p.onAccentSoft : p.ink2, fontSize: 11 }}>
+                    {tag}
+                  </Txt>
+                </View>
+              ))}
+            </View>
+          ) : null}
           <View style={styles.facts}>
             <Txt variant="monoSm" tone="ink2" style={styles.flex}>
-              {course.weeks} weeks · {modeText}
+              {course.level}, {course.weeks} weeks · {modeText}
             </Txt>
             <Txt variant="mono" tone="ink">
               {inr(course.fee)}
@@ -59,6 +74,8 @@ const styles = StyleSheet.create({
   month: { fontSize: 12, lineHeight: 16 },
   row: { flexDirection: "row", gap: 14, paddingVertical: 16, alignItems: "flex-start" },
   body: { flex: 1, minWidth: 0, gap: 2 },
+  tags: { flexDirection: "row", flexWrap: "wrap", gap: 6, marginTop: 4 },
+  tagPill: { paddingHorizontal: 8, paddingVertical: 2, borderRadius: radius.pill },
   facts: { flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", gap: 12, marginTop: 6 },
   flex: { flexShrink: 1 },
 });

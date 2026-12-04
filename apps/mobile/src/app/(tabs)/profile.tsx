@@ -1,14 +1,14 @@
 import { useRouter } from "expo-router";
 import { ScrollView, StyleSheet, View } from "react-native";
 import { formatIndianPhone } from "@fyt/domain";
-import { Avatar, Button, Card, Eyebrow, FadeUp, Hairline, IconButton, LargeTitle, Page, Progress, RailItem, Row, SectionTitle, SplitView, TextLink, Txt } from "../../components";
+import { Avatar, Button, Card, Eyebrow, FadeUp, Hairline, IconButton, LargeTitle, Page, Pill, Progress, RailItem, Row, SectionTitle, SplitView, TextLink, Txt } from "../../components";
 import { CourseRow } from "../../features/catalog/CourseRow";
 import { BATCH, COURSES, LEARNER } from "../../fixtures";
 import { useSessionStore } from "../../session/store";
 import { useUiStore } from "../../session/uiStore";
 import { font, useColumn, useLayout, useTwoPane } from "../../theme";
 
-/** S20 Profile (v3): identity, completeness card, Learning and About you groups; Settings via top-right gear. */
+/** S20 Profile (+ v4-08 Job Readiness): identity, completeness & readiness cards, Learning and About you groups. */
 export default function Profile() {
   const router = useRouter();
   const { gutter } = useLayout();
@@ -17,6 +17,8 @@ export default function Profile() {
   const user = useSessionStore((s) => s.userDoc);
   const phone = useSessionStore((s) => s.authUser?.phone);
   const savedCourseIds = useUiStore((s) => s.savedCourseIds);
+  const shortlistCount = useUiStore((s) => s.shortlistItems.length);
+  const readiness = useUiStore((s) => s.jobReadiness);
   const sessions = useUiStore((s) => s.sessions);
 
   const name = user?.name || LEARNER.name;
@@ -68,11 +70,54 @@ export default function Profile() {
         </Card>
       </FadeUp>
 
-      <FadeUp index={2}>
+      <FadeUp index={2} style={[styles.readinessWrap, { paddingHorizontal: gutter }]}>
+        <Card>
+          <View style={styles.completeRow}>
+            <Txt variant="label">Job readiness</Txt>
+            <Txt variant="monoLg">{readiness.scorePercent}%</Txt>
+          </View>
+          <Progress value={readiness.scorePercent} of={100} />
+          <Txt variant="caption" tone="ink2" style={styles.regular}>
+            {readiness.headline}
+          </Txt>
+          <View style={styles.readinessStats}>
+            <View style={styles.readinessStatCol}>
+              <Txt variant="monoLg">{readiness.classesDone}/{readiness.classesTotal}</Txt>
+              <Txt variant="caption" tone="ink3" style={styles.regular}>Classes</Txt>
+            </View>
+            <View style={styles.readinessStatCol}>
+              <Txt variant="monoLg">{readiness.projectsDone}</Txt>
+              <Txt variant="caption" tone="ink3" style={styles.regular}>Projects</Txt>
+            </View>
+            <View style={styles.readinessStatCol}>
+              <Txt variant="monoLg">{readiness.certificatesCount}</Txt>
+              <Txt variant="caption" tone="ink3" style={styles.regular}>Certificate</Txt>
+            </View>
+          </View>
+          <Hairline />
+          {readiness.verifiedSkills.map((sk) => (
+            <View key={sk.id} style={styles.skillRow}>
+              <View style={styles.flex}>
+                <Txt variant="meta">{sk.skill}</Txt>
+                <Txt variant="caption" tone="ink3" style={styles.regular}>
+                  {sk.evidence}
+                </Txt>
+              </View>
+              <Pill label={sk.status} tone={sk.status === "Verified" ? "ok" : "neutral"} icon={sk.status === "Verified" ? "check" : "clock"} />
+            </View>
+          ))}
+          <Hairline />
+          <Txt variant="caption" tone="ink3" style={styles.regular}>
+            {readiness.certificationTrack} · {readiness.certificationProgress}% complete
+          </Txt>
+        </Card>
+      </FadeUp>
+
+      <FadeUp index={3}>
         <Eyebrow>Learning</Eyebrow>
         <Hairline />
         <Row icon="calendar" label="Bookings" value={String(sessions.length)} mono onPress={() => router.push("/bookings" as never)} />
-        <Row icon="bookmark" label="Saved courses" value={String(savedCourses.length)} mono onPress={() => router.push("/explore" as never)} />
+        <Row icon="bookmark" label="Demo shortlist" sub="Free demos queued to book" value={String(shortlistCount)} mono onPress={() => router.push("/shortlist" as never)} />
         <Row icon="book-open" label="Interests" sub={interestsSub} onPress={() => router.push("/profile/edit" as never)} last />
         <Hairline />
 
@@ -122,7 +167,7 @@ export default function Profile() {
               </View>
             </FadeUp>
             <FadeUp index={3}>
-              <SectionTitle title="Saved courses" caption="Demos are free. Book one before the batch fills." />
+              <SectionTitle title="Saved courses" caption="Demos are free. Book one before the batch fills." action="Open shortlist" onAction={() => router.push("/shortlist" as never)} />
               {savedCourses.map((c, i) => (
                 <CourseRow key={c.id} course={c} last={i === savedCourses.length - 1} onPress={() => router.push(`/courses/${c.id}` as never)} />
               ))}
@@ -141,6 +186,10 @@ const styles = StyleSheet.create({
   mt2: { marginTop: 2 },
   identity: { flexDirection: "row", alignItems: "center", gap: 14, paddingTop: 6 },
   completeWrap: { paddingTop: 20 },
+  readinessWrap: { paddingTop: 12 },
   completeRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 8 },
+  readinessStats: { flexDirection: "row", gap: 16, paddingVertical: 4 },
+  readinessStatCol: { flex: 1, gap: 2 },
+  skillRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 10, paddingVertical: 2 },
   batch: { gap: 10 },
 });

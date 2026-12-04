@@ -26,13 +26,23 @@ const APressable = Animated.createAnimatedComponent(Pressable);
  * Pressable with the app's press feedback: scale to 0.97 (controls) or 0.985
  * (rows and panels) in 90 ms, released on a no-overshoot spring.
  */
-export function PressScale({ children, scaleTo = 0.97, style, ...rest }: Omit<PressableProps, "style"> & { scaleTo?: number; style?: StyleProp<ViewStyle>; children: ReactNode }) {
+export function PressScale({
+  children,
+  scaleTo = 0.97,
+  style,
+  accessibilityRole,
+  accessibilityLabel,
+  ...rest
+}: Omit<PressableProps, "style"> & { scaleTo?: number; style?: StyleProp<ViewStyle>; children: ReactNode }) {
   const reduced = useReducedMotion();
   const s = useSharedValue(1);
   const a = useAnimatedStyle(() => ({ transform: [{ scale: s.value }] }));
+  const resolvedRole = accessibilityRole ?? (rest.onPress ? "button" : undefined);
   return (
     <APressable
       {...rest}
+      accessibilityRole={resolvedRole}
+      accessibilityLabel={accessibilityLabel}
       onPressIn={(e) => {
         if (!reduced) s.set(withTiming(scaleTo, { duration: dur.instant, easing: ease.standard }));
         rest.onPressIn?.(e);

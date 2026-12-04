@@ -1,3 +1,4 @@
+import { useRouter } from "expo-router";
 import { useState } from "react";
 import { Alert, Modal, Platform, Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { backend } from "../../backend";
@@ -13,6 +14,7 @@ const APPEARANCES: readonly AppearancePref[] = ["System", "Light", "Dark"];
 /** S22 Settings: Reminders toggles, App rows (Appearance, Help, Terms), Sign out, and version footer. */
 export default function SettingsScreen() {
   const p = usePalette();
+  const router = useRouter();
   const column = useColumn(640);
   const reminders = useUiStore((s) => s.reminders);
   const setReminder = useUiStore((s) => s.setReminder);
@@ -64,7 +66,8 @@ export default function SettingsScreen() {
 
         <View style={styles.signOutGroup}>
           <Hairline />
-          <Row icon="logout" iconColor={p.bad} label="Sign out" labelTone="bad" chevron={false} last onPress={signOut} />
+          <Row icon="logout" iconColor={p.bad} label="Sign out" labelTone="bad" chevron={false} onPress={signOut} />
+          <Row icon="lock" iconColor={p.bad} label="Delete account" sub="Permanently remove your profile and bookings" labelTone="bad" last onPress={() => router.push("/profile/delete" as never)} />
           <Hairline />
         </View>
 
@@ -77,8 +80,19 @@ export default function SettingsScreen() {
       </ScrollView>
 
       <Modal visible={appearanceSheet} transparent animationType="fade" onRequestClose={() => setAppearanceSheet(false)}>
-        <Pressable style={[styles.scrim, { backgroundColor: p.scrim }]} onPress={() => setAppearanceSheet(false)}>
-          <Pressable style={[styles.sheet, { backgroundColor: p.surface }]} onPress={(e) => e.stopPropagation()}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Close appearance picker"
+          style={[styles.scrim, { backgroundColor: p.scrim }]}
+          onPress={() => setAppearanceSheet(false)}
+        >
+          <Pressable
+            accessible={false}
+            accessibilityRole="none"
+            accessibilityLabel="Appearance picker"
+            style={[styles.sheet, { backgroundColor: p.surface }]}
+            onPress={(e) => e.stopPropagation()}
+          >
             <View style={[styles.grab, { backgroundColor: p.lineStrong }]} />
             <Txt variant="h2" style={styles.sheetTitle}>
               Appearance

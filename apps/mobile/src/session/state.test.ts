@@ -97,8 +97,13 @@ describe("redirectFor", () => {
     [{ kind: "ready", segment: "student" }, "/trainers/priya-raman", null],
     [{ kind: "ready", segment: "student" }, "/institutes/vidyarth", null],
     [{ kind: "ready", segment: "student" }, "/notifications", null],
+    [{ kind: "ready", segment: "student" }, "/shortlist", null],
+    [{ kind: "ready", segment: "corporate" }, "/shortlist", null],
     [{ kind: "ready", segment: "student" }, "/profile/edit", null],
     [{ kind: "ready", segment: "student" }, "/profile/settings", null],
+    [{ kind: "ready", segment: "student" }, "/profile/delete", null],
+    [{ kind: "signedOut" }, "/shortlist", ROUTES.phone],
+    [{ kind: "signedOut" }, "/profile/delete", ROUTES.phone],
     [{ kind: "signedOut" }, "/courses/mern-vidyarth", ROUTES.phone],
   ];
   it.each(cases)("%j at %s -> %s", (state, path, expected) => {

@@ -1,16 +1,17 @@
 import { useRouter } from "expo-router";
 import { Linking, Pressable, ScrollView, StyleSheet, View } from "react-native";
-import { Avatar, Button, Card, FadeUp, Hairline, IconButton, Page, Progress, RailItem, SectionTitle, Ticket, Txt } from "../../components";
+import { Avatar, Button, Card, FadeUp, Hairline, Icon, IconButton, Page, Progress, RailItem, SectionTitle, Ticket, Txt } from "../../components";
 import { CourseRow } from "../../features/catalog/CourseRow";
-import { BATCH, COURSES, LEARNER, MENTORS, NOTIFICATIONS } from "../../fixtures";
+import { BATCH, COURSES, HOME_BANNERS, LEARNER, MENTORS, NOTIFICATIONS } from "../../fixtures";
 import { useSessionStore } from "../../session/store";
 import { useUiStore } from "../../session/uiStore";
-import { font, useLayout, usePalette, useTwoPane } from "../../theme";
+import { font, radius, useLayout, usePalette, useTwoPane } from "../../theme";
 
 /**
- * S07 Home (v3): no greeting headline — `{first}, your week` over `Tuesday 17 Nov`.
+ * S07 Home (v3/v4): `{first}, your week` over `Tuesday 17 Nov`.
  * Perforated Azure Ticket for tonight's session, TimeRail for later this week,
- * `Your batch` progress card, and upcoming courses/mentors.
+ * `Your batch` progress card, corporate segment feed priority, and dismissible
+ * floating bottom workshop banner (v4-01).
  */
 export default function Home() {
   const p = usePalette();
@@ -21,8 +22,21 @@ export default function Home() {
   const first = useSessionStore((s) => s.userDoc?.name?.split(" ")[0]) || LEARNER.first;
   const sessions = useUiStore((s) => s.sessions);
   const readIds = useUiStore((s) => s.readNotificationIds);
+  const shortlistCount = useUiStore((s) => s.shortlistItems.length);
+  const dismissedBannerIds = useUiStore((s) => s.dismissedBannerIds);
+  const dismissBanner = useUiStore((s) => s.dismissBanner);
+  const preferredBatch = useUiStore((s) => s.preferredBatch);
   const unreadCount = NOTIFICATIONS.filter((n) => !readIds.includes(n.id)).length;
   const [tonight, ...later] = sessions;
+  const corporate = segment === "corporate";
+
+  const activeBanner = HOME_BANNERS.find(
+    (b) => !dismissedBannerIds.includes(b.id) && (b.segment === "all" || b.segment === (segment ?? "student")),
+  );
+
+  const featuredCourses = corporate
+    ? COURSES.filter((c) => c.whenTags.includes("Weekends") || c.isSpecialisation).slice(0, 3)
+    : COURSES.slice(0, 3);
 
   const joinMeet = () => {
     if (tonight?.meetCode) {
@@ -37,19 +51,35 @@ export default function Home() {
       <FadeUp index={0} style={[styles.head, { paddingHorizontal: gutter }]}>
         <View style={styles.flex}>
           <Txt variant="meta" tone="ink3">
-            {first}, your week
+            {corporate ? `${first}, your week · ${preferredBatch}` : `${first}, your week`}
           </Txt>
           <Txt variant="h1" accessibilityRole="header" numberOfLines={2}>
             Tuesday 17 Nov
           </Txt>
         </View>
-        <View>
-          <IconButton
-            name="bell"
-            label={unreadCount > 0 ? `Notifications, ${unreadCount} unread` : "Notifications"}
-            onPress={() => router.push("/notifications" as never)}
-          />
-          {unreadCount > 0 ? <View style={[styles.dot, { backgroundColor: p.accent, borderColor: p.paper }]} /> : null}
+        <View style={styles.headActions}>
+          <View>
+            <IconButton
+              name="bookmark"
+              label={shortlistCount > 0 ? `Shortlist, ${shortlistCount} queued` : "Shortlist"}
+              onPress={() => router.push("/shortlist" as never)}
+            />
+            {shortlistCount > 0 ? (
+              <View style={[styles.countBadge, { backgroundColor: p.accent, borderColor: p.paper }]}>
+                <Txt variant="caption" style={[styles.badgeText, { color: p.accentInk }]}>
+                  {shortlistCount}
+                </Txt>
+              </View>
+            ) : null}
+          </View>
+          <View>
+            <IconButton
+              name="bell"
+              label={unreadCount > 0 ? `Notifications, ${unreadCount} unread` : "Notifications"}
+              onPress={() => router.push("/notifications" as never)}
+            />
+            {unreadCount > 0 ? <View style={[styles.dot, { backgroundColor: p.accent, borderColor: p.paper }]} /> : null}
+          </View>
         </View>
       </FadeUp>
 
@@ -85,7 +115,13 @@ export default function Home() {
               <View style={styles.heroFoot}>
                 <Button label="Join on Google Meet" variant="inverse" size="md" block={false} icon="video" onPress={joinMeet} />
                 <View style={styles.flex} />
-                <Pressable accessibilityRole="link" hitSlop={12} onPress={() => router.push(`/bookings/${tonight.id}` as never)} style={styles.details}>
+                <Pressable
+                  accessibilityRole="link"
+                  accessibilityLabel={`Session details for ${tonight.title}`}
+                  hitSlop={12}
+                  onPress={() => router.push(`/bookings/${tonight.id}` as never)}
+                  style={styles.details}
+                >
                   <Txt variant="label" tone="onBand">
                     Details
                   </Txt>
@@ -146,56 +182,117 @@ export default function Home() {
     </View>
   );
 
+  const batchesSection = (
+    <FadeUp index={split ? 1 : 4}>
+      <SectionTitle
+        title={corporate ? "Weekend batches for working people" : "Batches starting soon"}
+        action="See all"
+        onAction={() => router.push("/explore" as never)}
+      />
+      {featuredCourses.map((c, i) => (
+        <CourseRow key={c.id} course={c} last={i === featuredCourses.length - 1} onPress={() => router.push(`/courses/${c.id}` as never)} />
+      ))}
+    </FadeUp>
+  );
+
+  const mentorsSection = (
+    <FadeUp index={split ? 2 : 5}>
+      <SectionTitle title="Ask someone in the job" caption="45-minute calls with working engineers. Free." />
+      {MENTORS.map((m, i) => (
+        <View key={m.id}>
+          <View style={[styles.mentor, { paddingHorizontal: gutter }]}>
+            <Avatar name={m.name} />
+            <View style={styles.flex}>
+              <Txt variant="label">{m.name}</Txt>
+              <Txt variant="meta" tone="ink2" numberOfLines={1}>
+                {m.line}
+              </Txt>
+              <Txt variant="caption" tone="ink3" style={styles.regular} numberOfLines={1}>
+                {m.topic}
+              </Txt>
+            </View>
+            <Button label="Book" variant="tonal" size="sm" block={false} onPress={() => router.push(`/book/${COURSES[0].id}` as never)} />
+          </View>
+          {i < MENTORS.length - 1 ? <Hairline inset={gutter + 52} /> : null}
+        </View>
+      ))}
+    </FadeUp>
+  );
+
   const picks = (
     <View style={split ? styles.pt8 : undefined}>
-      <FadeUp index={split ? 1 : 4}>
-        <SectionTitle
-          title={segment === "corporate" ? "Weekend batches for working people" : "Batches starting soon"}
-          action="See all"
-          onAction={() => router.push("/explore" as never)}
-        />
-        {COURSES.slice(0, 3).map((c, i) => (
-          <CourseRow key={c.id} course={c} last={i === 2} onPress={() => router.push(`/courses/${c.id}` as never)} />
-        ))}
-      </FadeUp>
-      <FadeUp index={split ? 2 : 5}>
-        <SectionTitle title="Ask someone in the job" caption="45-minute calls with working engineers. Free." />
-        {MENTORS.map((m, i) => (
-          <View key={m.id}>
-            <View style={[styles.mentor, { paddingHorizontal: gutter }]}>
-              <Avatar name={m.name} />
-              <View style={styles.flex}>
-                <Txt variant="label">{m.name}</Txt>
-                <Txt variant="meta" tone="ink2" numberOfLines={1}>
-                  {m.line}
-                </Txt>
-                <Txt variant="caption" tone="ink3" style={styles.regular} numberOfLines={1}>
-                  {m.topic}
-                </Txt>
-              </View>
-              <Button label="Book" variant="tonal" size="sm" block={false} onPress={() => router.push(`/book/${COURSES[0].id}` as never)} />
-            </View>
-            {i < MENTORS.length - 1 ? <Hairline inset={gutter + 52} /> : null}
-          </View>
-        ))}
-      </FadeUp>
+      {corporate ? (
+        <>
+          {mentorsSection}
+          {batchesSection}
+        </>
+      ) : (
+        <>
+          {batchesSection}
+          {mentorsSection}
+        </>
+      )}
     </View>
   );
+
+  const scrollPad = activeBanner ? styles.pbBanner : styles.pb;
 
   return (
     <Page>
       {split ? (
-        <ScrollView contentContainerStyle={[styles.row, styles.pb]}>
+        <ScrollView contentContainerStyle={[styles.row, scrollPad]}>
           <View style={{ width: leadWidth }}>{schedule}</View>
           <View style={{ width: paneGap }} />
           <View style={styles.flex}>{picks}</View>
         </ScrollView>
       ) : (
-        <ScrollView contentContainerStyle={styles.pb}>
+        <ScrollView contentContainerStyle={scrollPad}>
           {schedule}
           {picks}
         </ScrollView>
       )}
+
+      {activeBanner ? (
+        <View
+          style={[
+            styles.floatingBanner,
+            {
+              left: gutter,
+              right: gutter,
+              backgroundColor: p.surface,
+              borderColor: p.lineStrong,
+              shadowColor: p.shadow,
+            },
+          ]}
+        >
+          <View style={styles.flex}>
+            <Txt variant="label" numberOfLines={1}>
+              {activeBanner.title}
+            </Txt>
+            <Txt variant="caption" tone="ink2" style={styles.regular} numberOfLines={1}>
+              {activeBanner.subtitle}
+            </Txt>
+          </View>
+          <Button
+            label={activeBanner.ctaLabel}
+            variant="tonal"
+            size="sm"
+            block={false}
+            onPress={() => router.push(activeBanner.targetRoute as never)}
+          />
+          {activeBanner.dismissible ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={`Dismiss ${activeBanner.title}`}
+              hitSlop={8}
+              onPress={() => dismissBanner(activeBanner.id)}
+              style={styles.dismissBtn}
+            >
+              <Icon name="close" size={16} color={p.ink3} />
+            </Pressable>
+          ) : null}
+        </View>
+      ) : null}
     </Page>
   );
 }
@@ -205,11 +302,26 @@ const styles = StyleSheet.create({
   regular: { fontFamily: font.sans },
   row: { flexDirection: "row" },
   pb: { paddingBottom: 32 },
+  pbBanner: { paddingBottom: 108 },
   pt8: { paddingTop: 8 },
   mt2: { marginTop: 2 },
   mt4: { marginTop: 4 },
   head: { flexDirection: "row", alignItems: "flex-start", gap: 8, paddingTop: 8, paddingBottom: 18 },
+  headActions: { flexDirection: "row", alignItems: "center" },
   dot: { position: "absolute", top: 9, right: 10, width: 10, height: 10, borderRadius: 5, borderWidth: 2 },
+  countBadge: {
+    position: "absolute",
+    top: 4,
+    right: 4,
+    minWidth: 16,
+    height: 16,
+    borderRadius: 8,
+    borderWidth: 1.5,
+    alignItems: "center",
+    justifyContent: "center",
+    paddingHorizontal: 3,
+  },
+  badgeText: { fontSize: 10, lineHeight: 12, fontFamily: font.monoMedium },
   heroStatus: { flexDirection: "row", alignItems: "center", gap: 8 },
   liveDot: { width: 6, height: 6, borderRadius: 3 },
   heroTime: { flexDirection: "row", alignItems: "baseline", gap: 10, marginTop: 10 },
@@ -223,4 +335,20 @@ const styles = StyleSheet.create({
   batchCount: { flexDirection: "row", alignItems: "baseline" },
   batchNum: { fontSize: 20, lineHeight: 22 },
   mentor: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 14 },
+  floatingBanner: {
+    position: "absolute",
+    bottom: 12,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    borderRadius: radius.r14,
+    borderWidth: 1,
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.1,
+    shadowRadius: 14,
+    elevation: 4,
+  },
+  dismissBtn: { width: 32, height: 32, alignItems: "center", justifyContent: "center" },
 });

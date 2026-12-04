@@ -36,6 +36,7 @@ export default function NotificationsScreen() {
                         if (n.href) router.push(n.href as never);
                       }}
                       accessibilityRole="button"
+                      accessibilityLabel={`${n.title}. ${n.body}. ${n.time}${unread ? ", unread" : ""}`}
                       style={({ pressed }) => [
                         styles.row,
                         { paddingHorizontal: gutter, backgroundColor: pressed ? p.sunken : "transparent" },

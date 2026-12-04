@@ -1,0 +1,63 @@
+import { defineTheme } from '@astryxdesign/core/theme';
+import { neutralTheme } from '@astryxdesign/theme-neutral/built';
+
+export const fytTheme = defineTheme({
+  name: 'fyt',
+  extends: neutralTheme,
+  typography: {
+    scale: { base: 15, ratio: 1.25 },
+    body: {
+      family: '"Open Sauce One"',
+      fallbacks: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
+    },
+    heading: {
+      family: '"Open Sauce One"',
+      fallbacks: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
+      weights: { 1: 'semibold', 2: 'semibold', 3: 'semibold', 4: 'semibold' },
+    },
+    code: {
+      family: '"JetBrains Mono"',
+      fallbacks: 'ui-monospace, SFMono-Regular, Menlo, monospace',
+    },
+  },
+  motion: {
+    fast: 140,
+    medium: 240,
+    slow: 480,
+    ratio: 0.78,
+  },
+  tokens: {
+    '--color-background-body': ['#F5F7FB', '#0B1328'],
+    '--color-background-surface': ['#FFFFFF', '#141926'],
+    '--color-background-card': ['#FFFFFF', '#141926'],
+    '--color-background-popover': ['#FFFFFF', '#1C2233'],
+    '--color-background-muted': ['#EEF1F7', '#0F1420'],
+    '--color-accent': ['#1E4FB8', '#6FA0FF'],
+    '--color-accent-muted': ['#E8EFFC', '#1A2747'],
+    '--color-on-accent': ['#FFFFFF', '#0B1530'],
+    '--color-text-primary': ['#0F1B3D', '#F1F3F8'],
+    '--color-text-secondary': ['#475472', '#C6CBDA'],
+    '--color-text-disabled': ['#636B88', '#8B92A6'],
+    '--color-text-accent': ['#1E4FB8', '#6FA0FF'],
+    '--color-icon-accent': ['#1E4FB8', '#6FA0FF'],
+    '--color-icon-primary': ['#0F1B3D', '#F1F3F8'],
+    '--color-icon-secondary': ['#475472', '#C6CBDA'],
+    '--color-border': ['#E3E7EF', '#232A3B'],
+    '--color-border-emphasized': ['#CDD3DF', '#2D364B'],
+    '--color-border-control': ['#CDD3DF', '#38435B'],
+    '--color-info': ['#0E9F8E', '#2DD4BF'],
+    '--color-info-muted': ['#E6F7F5', '#0D2F2D'],
+    '--color-on-info-muted': ['#0A6F63', '#5EEAD4'],
+    '--color-text-info': ['#0A6F63', '#5EEAD4'],
+    '--color-background-blue': ['#E8EFFC', '#1A2747'],
+    '--color-border-blue': ['#C9DAFA', '#2A4380'],
+    '--color-text-blue': ['#1A45A0', '#A9C4FF'],
+    '--color-background-teal': ['#E6F7F5', '#0D2F2D'],
+    '--color-border-teal': ['#B8EAE3', '#16544F'],
+    '--color-text-teal': ['#0A6F63', '#5EEAD4'],
+    '--radius-inner': '6px',
+    '--radius-element': '8px',
+    '--radius-container': '14px',
+    '--radius-page': '20px',
+  },
+});

@@ -41,7 +41,7 @@ export default function SegmentPicker() {
     <Screen footer={<Button label="Continue" onPress={() => save.mutate(selected)} loading={save.isPending} />}>
       <View style={styles.head}>
         <Txt variant="caption" tone="ink3">
-          Step 1 of 2
+          1 of 2 · Your role
         </Txt>
         <Txt variant="h1" accessibilityRole="header">
           Which describes you

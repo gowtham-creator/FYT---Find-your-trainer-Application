@@ -1,5 +1,5 @@
 import { DAYS } from "../../fixtures";
-import { buildSlotTakenFallback, slotKey } from "./slotHelpers";
+import { buildSlotTakenFallback, findAvailableTrainersForSlot, slotKey } from "./slotHelpers";
 
 describe("buildSlotTakenFallback", () => {
   it("marks the raced slot as taken and recommends the closest open slot", () => {
@@ -21,5 +21,20 @@ describe("buildSlotTakenFallback", () => {
 
     expect(res.suggestedDayKey).toBeGreaterThan(thu19);
     expect(res.suggestedSlot).toBe("6:00 pm");
+  });
+});
+
+describe("findAvailableTrainersForSlot", () => {
+  it("returns fallback trainers free at the chosen slot", () => {
+    const at7 = findAvailableTrainersForSlot("7:00 pm", "priya-raman");
+    expect(at7.map((t) => t.name)).toEqual(["Karthikeya Rao", "Sneha Kulkarni"]);
+
+    const at8 = findAvailableTrainersForSlot("8:00 pm", "priya-raman");
+    expect(at8.map((t) => t.name)).toEqual(["Karthikeya Rao"]);
+  });
+
+  it("excludes the primary trainer id when matching", () => {
+    const filtered = findAvailableTrainersForSlot("7:00 pm", "karthikeya-rao");
+    expect(filtered.map((t) => t.id)).toEqual(["sneha-kulkarni"]);
   });
 });

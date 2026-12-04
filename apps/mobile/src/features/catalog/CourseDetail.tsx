@@ -41,7 +41,7 @@ export function CourseDetail({ course, embedded }: { course: Course; embedded?: 
 
   const head = (
     <FadeUp index={0} style={[pad, styles.titleBlock]}>
-      <Kicker>{`${course.category} course`}</Kicker>
+      <Kicker>{`${course.category}, ${course.level} · ${course.isSpecialisation ? "Specialisation" : "Course"}`}</Kicker>
       <Txt variant="h1" accessibilityRole="header">
         {course.title}
       </Txt>
@@ -141,6 +141,9 @@ export function CourseDetail({ course, embedded }: { course: Course; embedded?: 
       <Hairline />
       <Row label="Demo class" value="Free, 60 min" chevron={false} />
       <Row label="Course fee" sub="You pay the institute directly if you join. FYT never takes a fee." value={inr(course.fee)} mono chevron={false} />
+      {course.certificationIncluded ? (
+        <Row label="Certificate" sub="Issued by the institute on completion" value={course.certificationTitle ?? "Included"} chevron={false} />
+      ) : null}
       <Row label="Taught in" value="English, with Telugu where it helps" chevron={false} last />
       <Hairline />
     </FadeUp>

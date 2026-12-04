@@ -52,11 +52,21 @@ export default function InstituteScreen() {
 
         {tab === "Courses" ? (
           <FadeUp index={1} style={styles.courses}>
+            <View style={[pad, styles.feeNoteWrap]}>
+              <Txt variant="caption" tone="ink3" style={styles.regular}>
+                Course fees paid at institute · Demo is free
+              </Txt>
+            </View>
             {inst.courses.map((c, i) => {
               const [dayNum = "", mon = ""] = c.nextBatch.split(" ");
               return (
                 <View key={c.courseId}>
-                  <PressScale onPress={() => router.push(`/courses/${c.courseId}` as never)} style={[styles.courseRow, pad]}>
+                  <PressScale
+                    onPress={() => router.push(`/courses/${c.courseId}` as never)}
+                    accessibilityRole="button"
+                    accessibilityLabel={`${c.title}, ${c.meta}, ${c.weeks} weeks, course fee ${inr(c.fee)} paid at institute, demo is free`}
+                    style={[styles.courseRow, pad]}
+                  >
                     <View style={styles.dateCol}>
                       <Txt variant="monoLg" style={styles.dayNum}>
                         {dayNum}
@@ -110,6 +120,8 @@ export default function InstituteScreen() {
 
 const styles = StyleSheet.create({
   flex: { flex: 1, minWidth: 0 },
+  regular: { fontFamily: font.sans },
+  feeNoteWrap: { paddingTop: 14 },
   scroll: { paddingBottom: 32 },
   head: { flexDirection: "row", alignItems: "center", gap: 16, paddingTop: 4 },
   badge: { width: 64, height: 64, borderRadius: radius.r14, borderWidth: 1, alignItems: "center", justifyContent: "center" },

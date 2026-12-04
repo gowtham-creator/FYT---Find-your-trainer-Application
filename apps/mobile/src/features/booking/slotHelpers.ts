@@ -1,4 +1,4 @@
-import { DAYS, SLOTS, TAKEN } from "../../fixtures";
+import { DAYS, FALLBACK_TRAINERS, SLOTS, TAKEN, type FallbackTrainer } from "../../fixtures";
 
 export interface SlotFallbackResult {
   takenKey: string;
@@ -9,6 +9,10 @@ export interface SlotFallbackResult {
 }
 
 export const slotKey = (dayKey: number, slot: string) => `${dayKey}::${slot}`;
+
+export function findAvailableTrainersForSlot(slot: string, primaryTrainerId?: string): FallbackTrainer[] {
+  return FALLBACK_TRAINERS.filter((t) => t.id !== primaryTrainerId && t.availableSlots.includes(slot));
+}
 
 export function buildSlotTakenFallback(
   dayKey: number,

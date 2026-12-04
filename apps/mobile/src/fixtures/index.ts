@@ -9,6 +9,7 @@
 export const FIXTURE_TODAY = new Date(2026, 10, 17, 18, 40); // Tue 17 Nov 2026, 6:40 pm IST
 
 export type Mode = "Online" | "Classroom" | "Online + Class";
+export type CourseLevel = "Beginner" | "Intermediate" | "Advanced";
 
 export interface SyllabusPhase {
   label: string;
@@ -20,6 +21,12 @@ export interface Course {
   id: string;
   title: string;
   category: string;
+  level: CourseLevel;
+  isSpecialisation?: boolean;
+  certificationIncluded?: boolean;
+  certificationTitle?: string;
+  jobSupport?: string[];
+  batchSizeLabel?: "1-on-1" | "Up to 15" | "Up to 30";
   instituteId: string;
   institute: string;
   area: string;
@@ -50,6 +57,12 @@ export const COURSES: Course[] = [
     id: "mern-vidyarth",
     title: "MERN Stack with Real Projects",
     category: "Full stack",
+    level: "Intermediate",
+    isSpecialisation: true,
+    certificationIncluded: true,
+    certificationTitle: "MERN Stack Specialisation",
+    jobSupport: ["Mock interviews", "Resume review", "Hiring referrals"],
+    batchSizeLabel: "Up to 30",
     instituteId: "vidyarth",
     institute: "Vidyarth Tech Academy",
     area: "Ameerpet",
@@ -96,6 +109,12 @@ export const COURSES: Course[] = [
     id: "sdet-selenium",
     title: "Selenium and Playwright",
     category: "Testing",
+    level: "Beginner",
+    isSpecialisation: false,
+    certificationIncluded: true,
+    certificationTitle: "SDET Automation Certificate",
+    jobSupport: ["Mock interviews", "Resume review"],
+    batchSizeLabel: "Up to 15",
     instituteId: "saraswathi",
     institute: "Saraswathi Software Training",
     area: "SR Nagar",
@@ -129,6 +148,12 @@ export const COURSES: Course[] = [
     id: "ds-python-madhapur",
     title: "Data Science with Python and ML",
     category: "Data science",
+    level: "Intermediate",
+    isSpecialisation: true,
+    certificationIncluded: true,
+    certificationTitle: "Applied Data Science Specialisation",
+    jobSupport: ["Mock interviews", "Hiring referrals"],
+    batchSizeLabel: "Up to 30",
     instituteId: "deccan",
     institute: "Deccan Data Labs",
     area: "Gachibowli",
@@ -162,6 +187,12 @@ export const COURSES: Course[] = [
     id: "java-vidyarth",
     title: "Java Full Stack with Spring Boot",
     category: "Java",
+    level: "Beginner",
+    isSpecialisation: false,
+    certificationIncluded: true,
+    certificationTitle: "Java Full Stack Certificate",
+    jobSupport: ["Mock interviews", "Resume review"],
+    batchSizeLabel: "Up to 30",
     instituteId: "vidyarth",
     institute: "Vidyarth Tech Academy",
     area: "Ameerpet",
@@ -195,6 +226,12 @@ export const COURSES: Course[] = [
     id: "devops-aws",
     title: "DevOps with AWS and Kubernetes",
     category: "DevOps",
+    level: "Advanced",
+    isSpecialisation: false,
+    certificationIncluded: true,
+    certificationTitle: "AWS DevOps Engineer Prep",
+    jobSupport: ["Mock interviews"],
+    batchSizeLabel: "Up to 15",
     instituteId: "nexora",
     institute: "Nexora Cloud School",
     area: "Madhapur",
@@ -228,6 +265,11 @@ export const COURSES: Course[] = [
     id: "system-design-priya",
     title: "System Design for Interviews",
     category: "Full stack",
+    level: "Advanced",
+    isSpecialisation: false,
+    certificationIncluded: false,
+    jobSupport: ["Mock interviews"],
+    batchSizeLabel: "Up to 15",
     instituteId: "vidyarth",
     institute: "Vidyarth Tech Academy",
     area: "Ameerpet",
@@ -253,6 +295,84 @@ export const COURSES: Course[] = [
     outcomes: ["Design rate limiters, queues and payment ledgers", "Trade off SQL vs NoSQL under read/write load"],
     modules: [{ weeks: "W01–02", title: "Load and latency", detail: "Caching, CDNs, backpressure" }],
     stack: ["System Design", "Redis", "Kafka", "Postgres"],
+    whenTags: ["Weekends"],
+    startsThisMonth: false,
+  },
+  {
+    id: "k8s-cloudnine",
+    title: "Kubernetes and AWS Production Ops",
+    category: "DevOps",
+    level: "Intermediate",
+    isSpecialisation: true,
+    certificationIncluded: true,
+    certificationTitle: "Cloud Ops Specialisation",
+    jobSupport: ["Mock interviews", "Resume review"],
+    batchSizeLabel: "Up to 15",
+    instituteId: "cloudnine",
+    institute: "CloudNine Labs",
+    area: "Madhapur",
+    weeks: 12,
+    sessions: 24,
+    mode: "Online",
+    fee: 24000,
+    rating: 4.7,
+    reviewsCount: 78,
+    nextBatch: "28 Nov",
+    batchDays: "Sat Sun",
+    batchTime: "9:30 am",
+    trainerId: "imran-sheikh",
+    trainer: "Imran Sheikh",
+    trainerLine: "Runs AWS infrastructure for a SaaS engineering team on weekdays.",
+    summary: "Production Kubernetes clusters, EKS observability, Helm releases, and Terraform state workflows for backend and platform engineers.",
+    syllabusPhases: [
+      { label: "Containers", weeks: 3, shade: 0 },
+      { label: "Kubernetes", weeks: 4, shade: 1 },
+      { label: "Terraform", weeks: 3, shade: 2 },
+      { label: "Ops lab", weeks: 2, shade: 4 },
+    ],
+    syllabusNote: "Weeks 11 and 12 run live incident drills and deployment rollbacks",
+    outcomes: ["Operate multi-node EKS clusters", "Automate Helm rollouts with Terraform"],
+    modules: [{ weeks: "W01–03", title: "Containers and networking", detail: "Docker, CNI, ingress" }],
+    stack: ["Kubernetes", "AWS", "Terraform", "Docker"],
+    whenTags: ["Weekends"],
+    startsThisMonth: true,
+  },
+  {
+    id: "spring-microservices",
+    title: "Spring Boot Microservices",
+    category: "Java",
+    level: "Intermediate",
+    isSpecialisation: true,
+    certificationIncluded: true,
+    certificationTitle: "Spring Microservices Specialisation",
+    jobSupport: ["Mock interviews", "Resume review", "Hiring referrals"],
+    batchSizeLabel: "Up to 30",
+    instituteId: "vidyarth",
+    institute: "Vidyarth Tech Academy",
+    area: "Ameerpet",
+    weeks: 10,
+    sessions: 30,
+    mode: "Classroom",
+    fee: 26000,
+    rating: 4.6,
+    reviewsCount: 118,
+    nextBatch: "1 Dec",
+    batchDays: "Sat Sun",
+    batchTime: "10:00 am",
+    trainerId: "ravi-teja",
+    trainer: "Ravi Teja",
+    trainerLine: "Fourteen years of Java, eight of them teaching engineers at Ameerpet.",
+    summary: "Service discovery, Kafka messaging, resilient REST APIs, and distributed tracing in Spring Boot 3 for backend developers.",
+    syllabusPhases: [
+      { label: "Services", weeks: 3, shade: 0 },
+      { label: "Kafka", weeks: 3, shade: 1 },
+      { label: "Security", weeks: 2, shade: 2 },
+      { label: "Deploy", weeks: 2, shade: 4 },
+    ],
+    syllabusNote: "Weeks 9 and 10 cover Docker Compose and interview architecture walkthroughs",
+    outcomes: ["Build event-driven Spring Boot services", "Secure microservices with OAuth2 and JWT"],
+    modules: [{ weeks: "W01–03", title: "Spring Boot 3 services", detail: "REST, OpenAPI, resilience" }],
+    stack: ["Java", "Spring Boot", "Kafka", "Docker"],
     whenTags: ["Weekends"],
     startsThisMonth: false,
   },
@@ -283,8 +403,8 @@ export const TRAINERS: Trainer[] = [
     reviewsCount: 168,
     bio: "Built payment systems at a Hyderabad fintech before teaching. Runs the evening MERN batch at Vidyarth and reviews every capstone line by line.",
     batches: [
-      { courseId: "mern-vidyarth", title: "MERN Stack with Real Projects", nextBatch: "23 Nov", schedule: "Mon Wed Fri · 7:00 pm · online or class", seatsLeft: 14, capacity: 30, fee: 38000 },
-      { courseId: "system-design-priya", title: "System Design for Interviews", nextBatch: "6 Dec", schedule: "Sat Sun · 10:00 am · online", seatsLeft: 8, capacity: 20, fee: 18000 },
+      { courseId: "mern-vidyarth", title: "MERN Stack with Real Projects", nextBatch: "23 Nov", schedule: "Mon Wed Fri 7:00 pm · online or class", seatsLeft: 14, capacity: 30, fee: 38000 },
+      { courseId: "system-design-priya", title: "System Design for Interviews", nextBatch: "6 Dec", schedule: "Sat Sun 10:00 am · online", seatsLeft: 8, capacity: 20, fee: 18000 },
     ],
   },
   {
@@ -297,7 +417,7 @@ export const TRAINERS: Trainer[] = [
     reviewsCount: 142,
     bio: "PhD in statistics from the University of Hyderabad. Eleven years in analytics, mentoring weekend data science cohorts at Deccan Data Labs.",
     batches: [
-      { courseId: "ds-python-madhapur", title: "Data Science with Python and ML", nextBatch: "28 Nov", schedule: "Sat Sun · 10:00 am · online or class", seatsLeft: 9, capacity: 25, fee: 65000 },
+      { courseId: "ds-python-madhapur", title: "Data Science with Python and ML", nextBatch: "28 Nov", schedule: "Sat Sun 10:00 am · online or class", seatsLeft: 9, capacity: 25, fee: 65000 },
     ],
   },
   {
@@ -310,7 +430,7 @@ export const TRAINERS: Trainer[] = [
     reviewsCount: 94,
     bio: "Runs AWS infrastructure for a Pune SaaS company on weekdays. Teaches hands-on Linux, Docker, Kubernetes and Terraform on weekend mornings.",
     batches: [
-      { courseId: "devops-aws", title: "DevOps with AWS and Kubernetes", nextBatch: "29 Nov", schedule: "Sat Sun · 8:00 am · online", seatsLeft: 6, capacity: 20, fee: 35000 },
+      { courseId: "devops-aws", title: "DevOps with AWS and Kubernetes", nextBatch: "29 Nov", schedule: "Sat Sun 8:00 am · online", seatsLeft: 6, capacity: 20, fee: 35000 },
     ],
   },
 ];
@@ -361,6 +481,17 @@ export const INSTITUTES: Institute[] = [
     about: "Focused QA and test automation training with real CI pipelines and manual-to-SDET transition tracks.",
     courses: [
       { courseId: "sdet-selenium", title: "Selenium and Playwright", nextBatch: "24 Nov", meta: "Lavanya Chowdary · evenings", weeks: 10, fee: 22000 },
+    ],
+  },
+  {
+    id: "cloudnine",
+    name: "CloudNine Labs",
+    area: "Madhapur",
+    since: 2020,
+    address: "5th floor, Cyber Pearl Annex, HITEC City, Madhapur. Weekend labs and online",
+    about: "Weekend cloud operations, Kubernetes, and infrastructure automation labs led by practising platform engineers.",
+    courses: [
+      { courseId: "k8s-cloudnine", title: "Kubernetes and AWS Production Ops", nextBatch: "28 Nov", meta: "Imran Sheikh · weekends", weeks: 12, fee: 24000 },
     ],
   },
 ];
@@ -599,3 +730,275 @@ export const SLOTS = {
 export const TAKEN = new Set(["9:00 am", "8:00 pm"]);
 
 export const inr = (n: number) => new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(n);
+
+/* ---------------- v4 Extended Phase 1 Fixtures ---------------- */
+
+export type ProjectTrack = "Capstone" | "Freelance" | "Contract" | "Certification";
+
+export interface ProjectItem {
+  id: string;
+  title: string;
+  track: ProjectTrack;
+  stack: string[];
+  workMode: "Remote" | "Hybrid" | "Reviewed online";
+  commitment: string;
+  compensationLabel: string;
+  deliverableSummary: string;
+  reviewerOrClient: string;
+  courseId: string;
+}
+
+export const PROJECTS: ProjectItem[] = [
+  {
+    id: "gst-billing-api",
+    title: "Multi-tenant GST Billing API",
+    track: "Certification",
+    stack: ["Node.js", "PostgreSQL", "Docker"],
+    workMode: "Reviewed online",
+    commitment: "4 weeks",
+    compensationLabel: "Certification",
+    deliverableSummary: "4 weeks · Reviewed by Priya Raman",
+    reviewerOrClient: "Reviewed by Priya Raman",
+    courseId: "mern-vidyarth",
+  },
+  {
+    id: "telangana-mandi-tracker",
+    title: "Telangana Mandi Price Tracker",
+    track: "Capstone",
+    stack: ["React", "TypeScript", "REST API"],
+    workMode: "Remote",
+    commitment: "3 weeks",
+    compensationLabel: "Portfolio project",
+    deliverableSummary: "3 weeks · Portfolio project",
+    reviewerOrClient: "Vidyarth Tech Academy",
+    courseId: "mern-vidyarth",
+  },
+  {
+    id: "hyderabad-clinic-portal",
+    title: "Hyderabad Clinic Booking Portal",
+    track: "Freelance",
+    stack: ["React", "Postgres"],
+    workMode: "Remote",
+    commitment: "6 weeks",
+    compensationLabel: "₹28,000",
+    deliverableSummary: "Banjara Hills client · 6 weeks, Remote (Fixed contract)",
+    reviewerOrClient: "Banjara Hills client",
+    courseId: "mern-vidyarth",
+  },
+  {
+    id: "retail-pos-playwright",
+    title: "Retail POS Playwright Suite",
+    track: "Contract",
+    stack: ["Playwright", "TypeScript"],
+    workMode: "Hybrid",
+    commitment: "4 weeks · 15 hrs/week",
+    compensationLabel: "₹650/hr",
+    deliverableSummary: "Madhapur, 4 weeks · Hybrid (15 hrs/week)",
+    reviewerOrClient: "Madhapur retail partner",
+    courseId: "sdet-selenium",
+  },
+];
+
+export type AbroadCountry = "US" | "UK" | "Germany" | "Australia";
+
+export interface Consultant {
+  id: string;
+  name: string;
+  officeArea: string;
+  since: number;
+  rating: number;
+  countries: AbroadCountry[];
+  pathways: string[];
+  intake: string;
+  nextFreeSlot: string;
+  summary: string;
+  courseId: string;
+}
+
+export const CONSULTANTS: Consultant[] = [
+  {
+    id: "deccan-overseas",
+    name: "Deccan Overseas Advisory",
+    officeArea: "Banjara Hills",
+    since: 2014,
+    rating: 4.8,
+    countries: ["US", "Germany", "UK"],
+    pathways: ["MS", "Opportunity Card"],
+    intake: "Fall 2027",
+    nextFreeSlot: "Thu 19 Nov · 4:30 pm",
+    summary: "1-on-1 university shortlisting, SOP review, and Germany Opportunity Card guidance.",
+    courseId: "ds-python-madhapur",
+  },
+  {
+    id: "meridian-study",
+    name: "Meridian Study and Work",
+    officeArea: "Panjagutta",
+    since: 2016,
+    rating: 4.7,
+    countries: ["UK", "Australia"],
+    pathways: ["Masters", "Post-study work"],
+    intake: "Fall 2027",
+    nextFreeSlot: "Fri 20 Nov · 11:00 am",
+    summary: "Free 45 min shortlist · Online or office",
+    courseId: "java-vidyarth",
+  },
+  {
+    id: "vindhya-global",
+    name: "Vindhya Global Careers",
+    officeArea: "Madhapur",
+    since: 2018,
+    rating: 4.8,
+    countries: ["Germany", "US"],
+    pathways: ["Work visa", "MS"],
+    intake: "Fall 2027",
+    nextFreeSlot: "Fri 20 Nov · 3:00 pm",
+    summary: "APS and blocked account review · Fri 20 Nov",
+    courseId: "devops-aws",
+  },
+];
+
+export interface HomeBannerItem {
+  id: string;
+  title: string;
+  subtitle: string;
+  ctaLabel: string;
+  targetRoute: string;
+  dismissible: boolean;
+  segment: "all" | "student" | "corporate";
+}
+
+export const HOME_BANNERS: HomeBannerItem[] = [
+  {
+    id: "bnr-cloud-workshop",
+    title: "Scholarship workshop · Sat 28 Nov",
+    subtitle: "Cloud & DevOps, Madhapur · 50% waiver",
+    ctaLabel: "View",
+    targetRoute: "/courses/devops-aws",
+    dismissible: true,
+    segment: "all",
+  },
+];
+
+export interface FallbackTrainer {
+  id: string;
+  name: string;
+  yearsTeaching: number;
+  modeLabel: string;
+  rating: number;
+  availableSlots: string[];
+}
+
+export const FALLBACK_TRAINERS: FallbackTrainer[] = [
+  {
+    id: "karthikeya-rao",
+    name: "Karthikeya Rao",
+    yearsTeaching: 8,
+    modeLabel: "Ameerpet and online",
+    rating: 4.8,
+    availableSlots: ["6:00 pm", "7:00 pm", "8:00 pm", "7:30 am", "10:30 am"],
+  },
+  {
+    id: "sneha-kulkarni",
+    name: "Sneha Kulkarni",
+    yearsTeaching: 6,
+    modeLabel: "Online only",
+    rating: 4.7,
+    availableSlots: ["7:00 pm", "9:00 am", "10:30 am"],
+  },
+];
+
+export interface VerifiedSkill {
+  id: string;
+  skill: string;
+  evidence: string;
+  status: "Verified" | "Pending";
+}
+
+export interface JobReadinessSummary {
+  scorePercent: number;
+  headline: string;
+  classesDone: number;
+  classesTotal: number;
+  projectsDone: number;
+  certificatesCount: number;
+  certificationTrack: string;
+  certificationProgress: number;
+  certificationNote: string;
+  verifiedSkills: VerifiedSkill[];
+}
+
+export const JOB_READINESS: JobReadinessSummary = {
+  scorePercent: 78,
+  headline: "Profile visible to Hyderabad hiring partners",
+  classesDone: 18,
+  classesTotal: 24,
+  projectsDone: 2,
+  certificatesCount: 1,
+  certificationTrack: "MERN Stack Specialisation",
+  certificationProgress: 75,
+  certificationNote: "Issued by Vidyarth Tech Academy after final capstone review",
+  verifiedSkills: [
+    { id: "vs1", skill: "React and TypeScript", evidence: "Reviewed by Priya Raman · Class 7", status: "Verified" },
+    { id: "vs2", skill: "Node.js and Express APIs", evidence: "Multi-tenant Billing API passed", status: "Verified" },
+    { id: "vs3", skill: "PostgreSQL indexing", evidence: "Scheduled · Week 10 assessment", status: "Pending" },
+  ],
+};
+
+export interface ShortlistEntry {
+  id: string;
+  kindLabel: "Free demo" | "Batch inquiry" | "Counselling";
+  whenLabel: string;
+  title: string;
+  orgLine: string;
+  instituteFee: number;
+  feeNote: string;
+  targetRoute: string;
+  courseId?: string;
+}
+
+export const DEFAULT_SHORTLIST: ShortlistEntry[] = [
+  {
+    id: "mern-vidyarth",
+    kindLabel: "Free demo",
+    whenLabel: "Thu 19 Nov · 7:00 pm",
+    title: "MERN Stack with Real Projects",
+    orgLine: "Vidyarth Tech Academy, Ameerpet",
+    instituteFee: 38000,
+    feeNote: "Course fee at institute: ₹38,000",
+    targetRoute: "/book/mern-vidyarth",
+    courseId: "mern-vidyarth",
+  },
+  {
+    id: "k8s-cloudnine",
+    kindLabel: "Batch inquiry",
+    whenLabel: "Starts 28 Nov",
+    title: "Kubernetes and AWS Production Ops",
+    orgLine: "CloudNine Labs, Madhapur",
+    instituteFee: 24000,
+    feeNote: "Course fee at institute: ₹24,000",
+    targetRoute: "/book/k8s-cloudnine",
+    courseId: "k8s-cloudnine",
+  },
+  {
+    id: "deccan-overseas",
+    kindLabel: "Counselling",
+    whenLabel: "Fri 20 Nov · 4:30 pm",
+    title: "MS and Work Visa Review",
+    orgLine: "Deccan Overseas Advisory, Banjara Hills",
+    instituteFee: 0,
+    feeNote: "1-on-1 session fee: Free",
+    targetRoute: "/book/ds-python-madhapur",
+    courseId: "ds-python-madhapur",
+  },
+];
+
+export const CORPORATE_TECH_STACKS = [
+  "System design",
+  "Kubernetes and AWS",
+  "Go backend",
+  "Data engineering",
+  "Playwright",
+  "React",
+] as const;
+
+export const PREFERRED_BATCHES = ["Weekends", "Weekday evenings", "Weekday mornings"] as const;

@@ -1,11 +1,30 @@
 import { create } from "zustand";
-import { NOTIFICATIONS, SESSIONS, type Session } from "../fixtures";
+import {
+  COURSES,
+  DEFAULT_SHORTLIST,
+  inr,
+  JOB_READINESS,
+  NOTIFICATIONS,
+  SESSIONS,
+  type JobReadinessSummary,
+  type Session,
+  type ShortlistEntry,
+} from "../fixtures";
 
 export type AppearancePref = "System" | "Light" | "Dark";
 
 interface UiStore {
   savedCourseIds: string[];
   toggleSavedCourse(id: string): void;
+  shortlistItems: ShortlistEntry[];
+  addShortlistItem(item: ShortlistEntry): void;
+  removeShortlistItem(id: string): void;
+  clearShortlist(): void;
+  dismissedBannerIds: string[];
+  dismissBanner(id: string): void;
+  jobReadiness: JobReadinessSummary;
+  preferredBatch: string;
+  setPreferredBatch(batch: string): void;
   readNotificationIds: string[];
   markNotificationRead(id: string): void;
   sessions: Session[];
@@ -25,14 +44,63 @@ interface UiStore {
 
 const DEFAULT_READ_NOTIFICATIONS = NOTIFICATIONS.filter((n) => !n.unread).map((n) => n.id);
 
+const courseToShortlist = (id: string): ShortlistEntry | null => {
+  const c = COURSES.find((item) => item.id === id);
+  if (!c) return null;
+  return {
+    id: c.id,
+    kindLabel: "Free demo",
+    whenLabel: `Starts ${c.nextBatch} · ${c.batchTime}`,
+    title: c.title,
+    orgLine: `${c.institute}, ${c.area}`,
+    instituteFee: c.fee,
+    feeNote: `Course fee at institute: ${inr(c.fee)}`,
+    targetRoute: `/book/${c.id}`,
+    courseId: c.id,
+  };
+};
+
 export const useUiStore = create<UiStore>((set) => ({
-  savedCourseIds: ["ds-python-madhapur", "sdet-selenium", "system-design-priya"],
+  savedCourseIds: ["mern-vidyarth", "k8s-cloudnine"],
   toggleSavedCourse: (id) =>
-    set((s) => ({
-      savedCourseIds: s.savedCourseIds.includes(id)
+    set((s) => {
+      const removing = s.savedCourseIds.includes(id);
+      const savedCourseIds = removing
         ? s.savedCourseIds.filter((x) => x !== id)
-        : [...s.savedCourseIds, id],
+        : [...s.savedCourseIds, id];
+      let shortlistItems = s.shortlistItems;
+      if (removing) {
+        shortlistItems = s.shortlistItems.filter((item) => item.id !== id);
+      } else if (!s.shortlistItems.some((item) => item.id === id)) {
+        const entry = courseToShortlist(id);
+        if (entry) shortlistItems = [entry, ...s.shortlistItems];
+      }
+      return { savedCourseIds, shortlistItems };
+    }),
+  shortlistItems: DEFAULT_SHORTLIST,
+  addShortlistItem: (item) =>
+    set((s) => ({
+      shortlistItems: [item, ...s.shortlistItems.filter((x) => x.id !== item.id)],
+      savedCourseIds: item.courseId && !s.savedCourseIds.includes(item.courseId)
+        ? [...s.savedCourseIds, item.courseId]
+        : s.savedCourseIds,
     })),
+  removeShortlistItem: (id) =>
+    set((s) => ({
+      shortlistItems: s.shortlistItems.filter((x) => x.id !== id),
+      savedCourseIds: s.savedCourseIds.filter((x) => x !== id),
+    })),
+  clearShortlist: () => set({ shortlistItems: [], savedCourseIds: [] }),
+  dismissedBannerIds: [],
+  dismissBanner: (id) =>
+    set((s) => ({
+      dismissedBannerIds: s.dismissedBannerIds.includes(id)
+        ? s.dismissedBannerIds
+        : [...s.dismissedBannerIds, id],
+    })),
+  jobReadiness: JOB_READINESS,
+  preferredBatch: "Weekends",
+  setPreferredBatch: (preferredBatch) => set({ preferredBatch }),
   readNotificationIds: DEFAULT_READ_NOTIFICATIONS,
   markNotificationRead: (id) =>
     set((s) => ({

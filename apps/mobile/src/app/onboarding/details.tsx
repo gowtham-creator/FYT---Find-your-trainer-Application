@@ -4,17 +4,18 @@ import { useState } from "react";
 import { Modal, Pressable, StyleSheet, View } from "react-native";
 import { DEFAULT_CONFIG_PUBLIC, type SaveProfileRequest } from "@fyt/domain";
 import { backend, BackendError } from "../../backend";
-import { Button, Chip, Icon, Row, Screen, TextField, TopBar, Txt } from "../../components";
-import { AREAS } from "../../fixtures";
+import { Button, Chip, Icon, Row, Screen, Segmented, TextField, TopBar, Txt } from "../../components";
+import { AREAS, CORPORATE_TECH_STACKS, PREFERRED_BATCHES } from "../../fixtures";
 import { messageFor } from "../../lib/messages";
 import { useSessionStore } from "../../session/store";
+import { useUiStore } from "../../session/uiStore";
 import { font, radius, usePalette } from "../../theme";
 
 const toggle = (list: string[], v: string) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
 
 /**
- * S06 Details: step 2 of 2. Validation uses the shared @fyt/domain rule,
- * run again by saveProfileV1.
+ * S06 Details (+ v4-09 Corporate onboarding): step 2 of 2. Validation uses the
+ * shared @fyt/domain rule, run again by saveProfileV1.
  */
 export default function Details() {
   const p = usePalette();
@@ -22,16 +23,22 @@ export default function Details() {
   const user = useSessionStore((s) => s.userDoc);
   const taxonomy = useSessionStore((s) => s.config?.taxonomy) ?? DEFAULT_CONFIG_PUBLIC.taxonomy;
   const student = user?.segment !== "corporate";
+  const preferredBatch = useUiStore((s) => s.preferredBatch);
+  const setPreferredBatch = useUiStore((s) => s.setPreferredBatch);
 
   const [name, setName] = useState(user?.name ?? "");
   const [institution, setInstitution] = useState(user?.institution ?? "");
-  const [area, setArea] = useState(user?.area ?? "Ameerpet");
+  const [area, setArea] = useState(user?.area ?? (student ? "Ameerpet" : "Madhapur"));
   const [areaSheet, setAreaSheet] = useState(false);
   const [currentRole, setCurrentRole] = useState(user?.currentRole ?? "");
   const [years, setYears] = useState(user?.yearsExperience?.toString() ?? "");
   const [interests, setInterests] = useState<string[]>(user?.interests ?? []);
   const [skills, setSkills] = useState<string[]>(user?.skillsToLearn ?? []);
   const [errors, setErrors] = useState<Record<string, string[]>>({});
+
+  const techChoices = student
+    ? taxonomy.techStacks
+    : Array.from(new Set([...CORPORATE_TECH_STACKS, ...taxonomy.techStacks]));
 
   const save = useMutation({
     mutationFn: (req: SaveProfileRequest) => backend().saveProfile(req),
@@ -52,36 +59,62 @@ export default function Details() {
   return (
     <Screen
       header={<TopBar onBack={() => router.replace("/onboarding/segment")} />}
-      footer={<Button label="Show my batches" onPress={submit} loading={save.isPending} />}
+      footer={<Button label={student ? "Show my batches" : "Show evening and weekend batches"} onPress={submit} loading={save.isPending} />}
     >
       <View style={styles.head}>
         <Txt variant="caption" tone="ink3">
-          Step 2 of 2
+          {student ? "2 of 2 · Student details" : "2 of 2 · Working professional"}
         </Txt>
         <Txt variant="h1" accessibilityRole="header">
-          A few details
+          {student ? "A few details" : "Your work background"}
         </Txt>
       </View>
 
-      <TextField label="Your name" value={name} onChangeText={setName} placeholder="Ananya Sharma" autoComplete="name" textContentType="name" error={err("name")} />
+      <TextField
+        label="Your name"
+        value={name}
+        onChangeText={setName}
+        placeholder={student ? "Ananya Sharma" : "Rohan Deshmukh"}
+        autoComplete="name"
+        textContentType="name"
+        error={err("name")}
+      />
 
       {student ? (
         <TextField label="College" value={institution} onChangeText={setInstitution} placeholder="CBIT, Gandipet" error={err("institution")} />
       ) : (
         <>
-          <TextField label="Current role" value={currentRole} onChangeText={setCurrentRole} placeholder="QA engineer" error={err("currentRole")} />
-          <TextField label="Years of experience" value={years} onChangeText={(t) => setYears(t.replace(/\D/g, "").slice(0, 2))} keyboardType="number-pad" error={err("yearsExperience")} mono />
+          <TextField label="Current role" value={currentRole} onChangeText={setCurrentRole} placeholder="QA Engineer" error={err("currentRole")} />
+          <TextField
+            label="Experience"
+            value={years}
+            onChangeText={(t) => setYears(t.replace(/\D/g, "").slice(0, 2))}
+            placeholder="4 yrs"
+            keyboardType="number-pad"
+            error={err("yearsExperience")}
+            mono
+          />
+          <View style={styles.group}>
+            <Txt variant="meta" style={{ fontFamily: font.sansMedium, color: p.ink }}>
+              Preferred batch
+            </Txt>
+            <Segmented
+              options={PREFERRED_BATCHES}
+              value={(PREFERRED_BATCHES.includes(preferredBatch as (typeof PREFERRED_BATCHES)[number]) ? preferredBatch : "Weekends") as (typeof PREFERRED_BATCHES)[number]}
+              onChange={setPreferredBatch}
+            />
+          </View>
         </>
       )}
 
       <View style={styles.group}>
         <Txt variant="meta" style={{ fontFamily: font.sansMedium, color: p.ink }}>
-          Area for classroom batches
+          {student ? "Area for classroom batches" : "Workplace area"}
         </Txt>
         <Pressable
           onPress={() => setAreaSheet(true)}
           accessibilityRole="button"
-          accessibilityLabel={`Area for classroom batches: ${area}`}
+          accessibilityLabel={`${student ? "Area for classroom batches" : "Workplace area"}: ${area}`}
           style={[styles.selectField, { backgroundColor: p.surface, borderColor: p.lineStrong }]}
         >
           <Icon name="pin" size={16} color={p.ink3} />
@@ -115,7 +148,7 @@ export default function Details() {
           {student ? "Tech skills you want" : "Tech stack to learn"}
         </Txt>
         <View style={styles.chips}>
-          {taxonomy.techStacks.map((c) => (
+          {techChoices.map((c) => (
             <Chip key={c} label={c} selected={skills.includes(c)} onPress={() => setSkills((l) => toggle(l, c))} />
           ))}
         </View>
@@ -133,11 +166,22 @@ export default function Details() {
       ) : null}
 
       <Modal visible={areaSheet} transparent animationType="fade" onRequestClose={() => setAreaSheet(false)}>
-        <Pressable style={[styles.scrim, { backgroundColor: p.scrim }]} onPress={() => setAreaSheet(false)}>
-          <Pressable style={[styles.sheet, { backgroundColor: p.surface }]} onPress={(e) => e.stopPropagation()}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Close area picker"
+          style={[styles.scrim, { backgroundColor: p.scrim }]}
+          onPress={() => setAreaSheet(false)}
+        >
+          <Pressable
+            accessible={false}
+            accessibilityRole="none"
+            accessibilityLabel="Area picker"
+            style={[styles.sheet, { backgroundColor: p.surface }]}
+            onPress={(e) => e.stopPropagation()}
+          >
             <View style={[styles.grab, { backgroundColor: p.lineStrong }]} />
             <Txt variant="h2" style={styles.sheetTitle}>
-              Area for classroom batches
+              {student ? "Area for classroom batches" : "Workplace area"}
             </Txt>
             {AREAS.map((a, i) => (
               <Row

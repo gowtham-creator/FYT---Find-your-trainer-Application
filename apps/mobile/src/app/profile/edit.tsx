@@ -83,7 +83,7 @@ export default function EditProfile() {
         backLabel="Close"
         actions={
           <View style={styles.saveAction}>
-            <TextLink label={save.isPending ? "Saving..." : "Save"} onPress={save.isPending ? undefined : onSave} />
+            <TextLink label={save.isPending ? "Saving…" : "Save"} onPress={save.isPending ? undefined : onSave} />
           </View>
         }
       />
@@ -184,8 +184,19 @@ export default function EditProfile() {
       </ScrollView>
 
       <Modal visible={areaSheet} transparent animationType="fade" onRequestClose={() => setAreaSheet(false)}>
-        <Pressable style={[styles.scrim, { backgroundColor: p.scrim }]} onPress={() => setAreaSheet(false)}>
-          <Pressable style={[styles.sheet, { backgroundColor: p.surface }]} onPress={(e) => e.stopPropagation()}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Close area picker"
+          style={[styles.scrim, { backgroundColor: p.scrim }]}
+          onPress={() => setAreaSheet(false)}
+        >
+          <Pressable
+            accessible={false}
+            accessibilityRole="none"
+            accessibilityLabel="Area picker"
+            style={[styles.sheet, { backgroundColor: p.surface }]}
+            onPress={(e) => e.stopPropagation()}
+          >
             <View style={[styles.grab, { backgroundColor: p.lineStrong }]} />
             <Txt variant="h2" style={styles.sheetTitle}>
               Area
