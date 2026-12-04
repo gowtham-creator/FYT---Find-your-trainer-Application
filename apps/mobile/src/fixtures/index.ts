@@ -1002,3 +1002,73 @@ export const CORPORATE_TECH_STACKS = [
 ] as const;
 
 export const PREFERRED_BATCHES = ["Weekends", "Weekday evenings", "Weekday mornings"] as const;
+
+export interface TrainerRecurringSlot {
+  id: string;
+  daysLabel: string;
+  windowLabel: string;
+  modeLabel: string;
+  mode: "Online" | "Classroom" | "Both";
+  enabled: boolean;
+}
+
+export interface TrainerDateOverride {
+  id: string;
+  dateTimeLabel: string;
+  reasonLabel: string;
+}
+
+export interface AttendanceEntry {
+  id: string;
+  learnerName: string;
+  initials: string;
+  status: "Attended" | "Missed";
+}
+
+export interface MentorshipRequestItem {
+  id: string;
+  title: string;
+  meta: string;
+  actionLabel: "Accept" | "Review";
+  status: "pending" | "accepted" | "reviewed";
+}
+
+export const TRAINER_RECURRING_SLOTS: TrainerRecurringSlot[] = [
+  { id: "ts-mwf", daysLabel: "Mon, Wed, Fri", windowLabel: "6:00 pm to 9:00 pm", modeLabel: "Online and Ameerpet", mode: "Both", enabled: true },
+  { id: "ts-tt", daysLabel: "Tue, Thu", windowLabel: "6:00 pm to 7:00 pm", modeLabel: "Online only", mode: "Online", enabled: true },
+  { id: "ts-we", daysLabel: "Sat, Sun", windowLabel: "9:30 am to 1:00 pm", modeLabel: "Online and Ameerpet", mode: "Both", enabled: true },
+];
+
+export const TRAINER_DATE_OVERRIDES: TrainerDateOverride[] = [
+  { id: "td-19", dateTimeLabel: "Thu 19 Nov · 7:00 pm", reasonLabel: "Blocked, MERN batch conflict" },
+  { id: "td-28", dateTimeLabel: "Sat 28 Nov · All day", reasonLabel: "Blocked, Off-hours override" },
+];
+
+export const TRAINER_ATTENDANCE: AttendanceEntry[] = [
+  { id: "att-1", learnerName: "Ananya Sharma", initials: "AS", status: "Attended" },
+  { id: "att-2", learnerName: "Kiran Varma", initials: "KV", status: "Attended" },
+  { id: "att-3", learnerName: "Rohan Deshmukh", initials: "RD", status: "Missed" },
+];
+
+export const TRAINER_MENTORSHIP_REQUESTS: MentorshipRequestItem[] = [
+  { id: "mr-1", title: "Multi-tenant GST API review", meta: "Ananya Sharma · Capstone (30 min)", actionLabel: "Accept", status: "pending" },
+  { id: "mr-2", title: "Clinic Portal freelance brief", meta: "Surya Teja · Architecture check", actionLabel: "Review", status: "pending" },
+];
+
+export const TRAINER_SCHEDULE_RAIL = [
+  { id: "tr-1", time: "8:45 pm", sub: "Today", title: "1-on-1 demo: System Design", meta: "Rohan Deshmukh · Google Meet", active: true },
+  { id: "tr-2", time: "6:00 pm", sub: "Thu 19", title: "1-on-1 demo: MERN Stack", meta: "Meera Nair · Google Meet", active: false },
+  { id: "tr-3", time: "7:00 pm", sub: "Thu 19", title: "React routing and forms", meta: "MERN batch, class 8 of 48", active: false },
+] as const;
+
+export const TRAINER_PROFILE_SUMMARY = {
+  name: "Priya Raman",
+  roleLine: "MERN and system design",
+  instituteLine: "Vidyarth Tech Academy · 9 yrs",
+  demoToBatchPercent: "64%",
+  batchesCount: "14",
+  jobReferralsCount: "38",
+  monthCompletedDemos: 11,
+  monthTotalDemos: 17,
+  specialisations: ["MERN Stack", "React and TypeScript", "System Design", "Node.js APIs"],
+} as const;

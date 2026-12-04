@@ -17,7 +17,13 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     const b = backend();
     // A missing or unreadable config falls back to defaults so the app never hangs on boot.
     const offConfig = b.onConfig((config) => set({ config: config ?? DEFAULT_CONFIG_PUBLIC }));
-    const offAuth = b.onAuthChanged((authUser) => set({ authUser, authResolved: true, ...(authUser ? { authDisabled: false } : { userDoc: undefined }) }));
+    const offAuth = b.onAuthChanged((authUser) =>
+      set({
+        authUser,
+        authResolved: true,
+        ...(authUser ? { authDisabled: false } : { userDoc: undefined, workspaceMode: null }),
+      }),
+    );
     return () => {
       offConfig();
       offAuth();
@@ -53,7 +59,9 @@ export function useSession(): SessionState {
         authUser: s.authUser,
         authDisabled: s.authDisabled,
         userDoc: s.userDoc,
+        loginIntent: s.loginIntent,
+        workspaceMode: s.workspaceMode,
       }),
-    [s.authResolved, s.config, s.authUser, s.authDisabled, s.userDoc],
+    [s.authResolved, s.config, s.authUser, s.authDisabled, s.userDoc, s.loginIntent, s.workspaceMode],
   );
 }

@@ -4,7 +4,7 @@ import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { normalizeIndianPhone } from "@fyt/domain";
 import { backend, BackendError } from "../../backend";
-import { Button, FadeUp, FytSymbol, Icon, Screen, TextField, Txt } from "../../components";
+import { Button, FadeUp, FytSymbol, Icon, Screen, Segmented, TextField, Txt } from "../../components";
 import { OpenDemos } from "../../features/auth/AuthAside";
 import { appEnv } from "../../config/env";
 import { messageFor } from "../../lib/messages";
@@ -20,6 +20,7 @@ export default function PhoneEntry() {
   const p = usePalette();
   const router = useRouter();
   const set = useSessionStore((s) => s.set);
+  const loginIntent = useSessionStore((s) => s.loginIntent);
   const [value, setValue] = useState("");
   const [error, setError] = useState<string | null>(null);
   const digits = value.replace(/\D/g, "");
@@ -65,14 +66,26 @@ export default function PhoneEntry() {
         <FytSymbol size={36} />
         <View style={styles.headline}>
           <Txt variant="display" accessibilityRole="header">
-            Try the class before you pay the fee
+            {loginIntent === "trainer" ? "Teach batches and run live demos" : "Try the class before you pay the fee"}
           </Txt>
           <Txt variant="body" tone="ink2">
-            Free demo classes from institutes and trainers in Ameerpet, Madhapur and online. MERN, Java, DevOps, data science and testing.
+            {loginIntent === "trainer"
+              ? "Manage recurring weekly slots, mark demo attendance, and launch Meet links from one schedule."
+              : "Free demo classes from institutes and trainers in Ameerpet, Madhapur and online. MERN, Java, DevOps, data science and testing."}
           </Txt>
         </View>
       </FadeUp>
       <FadeUp index={1} style={styles.form}>
+        <View style={styles.roleWrap}>
+          <Txt variant="caption" tone="ink2" style={styles.regular}>
+            Signing in as
+          </Txt>
+          <Segmented
+            options={["Student / Pro", "Trainer"] as const}
+            value={loginIntent === "trainer" ? "Trainer" : "Student / Pro"}
+            onChange={(next) => set({ loginIntent: next === "Trainer" ? "trainer" : "learner" })}
+          />
+        </View>
         <TextField
           label="Mobile number"
           value={value}
@@ -110,11 +123,15 @@ export default function PhoneEntry() {
               <Txt variant="caption" mono tone="ink2">
                 90000 00001
               </Txt>{" "}
-              signs in a student,{" "}
+              student,{" "}
               <Txt variant="caption" mono tone="ink2">
                 90000 00002
               </Txt>{" "}
-              a working professional.
+              working pro,{" "}
+              <Txt variant="caption" mono tone="ink2">
+                90000 00005
+              </Txt>{" "}
+              verified trainer.
             </Txt>
           </View>
         ) : null}
@@ -134,6 +151,7 @@ const styles = StyleSheet.create({
   hero: { gap: 28, paddingTop: 12 },
   headline: { gap: 12, maxWidth: 560 },
   form: { gap: 12, paddingTop: 12 },
+  roleWrap: { gap: 6 },
   prefix: { paddingRight: 10, borderRightWidth: 1, height: 22, justifyContent: "center" },
   dev: { flexDirection: "row", gap: 6, alignItems: "flex-start" },
   preview: { marginTop: 12 },

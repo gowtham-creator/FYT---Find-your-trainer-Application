@@ -16,6 +16,9 @@ export default function SettingsScreen() {
   const p = usePalette();
   const router = useRouter();
   const column = useColumn(640);
+  const setSession = useSessionStore((s) => s.set);
+  const userDoc = useSessionStore((s) => s.userDoc);
+  const canSwitchTrainer = userDoc?.role === "provider" || appEnv.authBypass;
   const reminders = useUiStore((s) => s.reminders);
   const setReminder = useUiStore((s) => s.setReminder);
   const appearance = useUiStore((s) => s.appearance);
@@ -60,6 +63,14 @@ export default function SettingsScreen() {
         <Eyebrow>App</Eyebrow>
         <Hairline />
         <Row label="Appearance" value={appearance} onPress={() => setAppearanceSheet(true)} />
+        {canSwitchTrainer ? (
+          <Row
+            icon="trainer"
+            label="Switch to Trainer workspace"
+            sub={userDoc?.role === "provider" ? "Open your daily classes, schedule, and Meet controls" : "Preview Trainer schedule, attendance, and conversion view"}
+            onPress={() => setSession({ workspaceMode: "trainer" })}
+          />
+        ) : null}
         <Row label="Help and support" onPress={() => undefined} />
         <Row label="Terms and privacy" last onPress={() => undefined} />
         <Hairline />

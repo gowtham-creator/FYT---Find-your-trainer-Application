@@ -63,6 +63,14 @@ describe("deriveSession", () => {
     expect(s({ userDoc: corporate })).toEqual({ kind: "ready", segment: "corporate" });
     expect(s({ userDoc: { ...student, onboardingStep: "profile" } }).kind).toBe("ready");
   });
+
+  it("supports Option A auto-routing for verified trainers and Option B verification flow", () => {
+    const trainerDoc: UserDoc = { ...corporate, role: "provider", providerId: "priya-raman" };
+    expect(s({ userDoc: trainerDoc })).toEqual({ kind: "trainerReady", providerId: "priya-raman" });
+    expect(s({ userDoc: trainerDoc, workspaceMode: "learner" })).toEqual({ kind: "ready", segment: "corporate" });
+    expect(s({ userDoc: fresh, loginIntent: "trainer" })).toEqual({ kind: "needsTrainerVerify" });
+    expect(s({ userDoc: student, workspaceMode: "trainer" })).toEqual({ kind: "trainerReady", providerId: "priya-raman" });
+  });
 });
 
 describe("redirectFor", () => {
@@ -84,6 +92,8 @@ describe("redirectFor", () => {
     [{ kind: "needsOnboarding", step: "segment" }, ROUTES.details, ROUTES.segment],
     [{ kind: "needsOnboarding", step: "details" }, ROUTES.segment, null],
     [{ kind: "needsOnboarding", step: "details" }, "/home", ROUTES.details],
+    [{ kind: "needsTrainerVerify" }, ROUTES.otp, ROUTES.trainerOnboarding],
+    [{ kind: "needsTrainerVerify" }, ROUTES.trainerOnboarding, null],
     [{ kind: "ready", segment: "student" }, ROUTES.otp, ROUTES.home],
     [{ kind: "ready", segment: "student" }, ROUTES.segment, ROUTES.home],
     [{ kind: "ready", segment: "student" }, ROUTES.blocked, ROUTES.home],
@@ -102,7 +112,13 @@ describe("redirectFor", () => {
     [{ kind: "ready", segment: "student" }, "/profile/edit", null],
     [{ kind: "ready", segment: "student" }, "/profile/settings", null],
     [{ kind: "ready", segment: "student" }, "/profile/delete", null],
+    [{ kind: "trainerReady", providerId: "priya-raman" }, "/home", ROUTES.trainerHome],
+    [{ kind: "trainerReady", providerId: "priya-raman" }, ROUTES.trainerHome, null],
+    [{ kind: "trainerReady", providerId: "priya-raman" }, ROUTES.trainerSchedule, null],
+    [{ kind: "trainerReady", providerId: "priya-raman" }, ROUTES.trainerSessions, null],
+    [{ kind: "trainerReady", providerId: "priya-raman" }, ROUTES.trainerProfile, null],
     [{ kind: "signedOut" }, "/shortlist", ROUTES.phone],
+    [{ kind: "signedOut" }, "/t/home", ROUTES.phone],
     [{ kind: "signedOut" }, "/profile/delete", ROUTES.phone],
     [{ kind: "signedOut" }, "/courses/mern-vidyarth", ROUTES.phone],
   ];
@@ -119,7 +135,9 @@ describe("redirectFor", () => {
       { kind: "signedOut" },
       { kind: "needsOnboarding", step: "segment" },
       { kind: "needsOnboarding", step: "details" },
+      { kind: "needsTrainerVerify" },
       { kind: "ready", segment: "student" },
+      { kind: "trainerReady", providerId: "priya-raman" },
     ];
     for (const st of states) {
       const target = redirectFor(st, "/somewhere-else") ?? "/somewhere-else";

@@ -6,9 +6,10 @@
 import { useRouter } from "expo-router";
 import type { ReactNode } from "react";
 import { useEffect } from "react";
-import { Pressable, ScrollView, StyleSheet, View, type ViewStyle } from "react-native";
+import { Image, Pressable, ScrollView, StyleSheet, View, type ImageSourcePropType, type ViewStyle } from "react-native";
 import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withTiming } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { trainerAvatarFor } from "../assetsMap";
 import { font, radius, useLayout, usePalette } from "../theme";
 import { Icon, type IconName } from "./Icon";
 import { PressScale } from "./Motion";
@@ -236,8 +237,18 @@ export function Progress({ value, of }: { value: number; of: number }) {
   );
 }
 
-export function Avatar({ name, size = 40 }: { name: string; size?: 40 | 56 | 64 }) {
+export function Avatar({ name, size = 40, source }: { name: string; size?: 40 | 56 | 64; source?: ImageSourcePropType }) {
   const p = usePalette();
+  const imgSource = source ?? trainerAvatarFor(name);
+  if (imgSource) {
+    return (
+      <Image
+        source={imgSource}
+        accessibilityLabel={`${name} portrait`}
+        style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: p.sunken }}
+      />
+    );
+  }
   const initials = name
     .split(" ")
     .filter(Boolean)

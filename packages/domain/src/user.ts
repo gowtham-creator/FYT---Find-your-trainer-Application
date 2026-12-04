@@ -32,9 +32,13 @@ export type Experience = z.infer<typeof Experience>;
 
 const tagList = (max: number) => z.array(text(1, 60)).max(max);
 
+export const UserRole = z.enum(["learner", "provider"]);
+export type UserRole = z.infer<typeof UserRole>;
+
 export const UserDoc = z.object({
   schemaVersion: z.literal(SCHEMA_VERSION),
-  role: z.literal("learner"),
+  role: UserRole,
+  providerId: text(1, 60).optional(),
   phone: z.string().regex(/^\+91[6-9]\d{9}$/),
   name: z.string().max(80),
   email: z.string().email().max(120).optional(),

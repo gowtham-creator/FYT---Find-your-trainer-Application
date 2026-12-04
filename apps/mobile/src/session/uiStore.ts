@@ -6,9 +6,17 @@ import {
   JOB_READINESS,
   NOTIFICATIONS,
   SESSIONS,
+  TRAINER_ATTENDANCE,
+  TRAINER_DATE_OVERRIDES,
+  TRAINER_MENTORSHIP_REQUESTS,
+  TRAINER_RECURRING_SLOTS,
+  type AttendanceEntry,
   type JobReadinessSummary,
+  type MentorshipRequestItem,
   type Session,
   type ShortlistEntry,
+  type TrainerDateOverride,
+  type TrainerRecurringSlot,
 } from "../fixtures";
 
 export type AppearancePref = "System" | "Light" | "Dark";
@@ -40,6 +48,15 @@ interface UiStore {
   setReminder(key: keyof UiStore["reminders"], value: boolean): void;
   appearance: AppearancePref;
   setAppearance(a: AppearancePref): void;
+  trainerSlots: TrainerRecurringSlot[];
+  toggleTrainerSlot(id: string): void;
+  trainerOverrides: TrainerDateOverride[];
+  addTrainerOverride(dateTimeLabel: string, reasonLabel: string): void;
+  removeTrainerOverride(id: string): void;
+  trainerAttendance: AttendanceEntry[];
+  setAttendanceStatus(id: string, status: "Attended" | "Missed"): void;
+  mentorshipRequests: MentorshipRequestItem[];
+  respondMentorshipRequest(id: string, nextStatus: "accepted" | "reviewed"): void;
 }
 
 const DEFAULT_READ_NOTIFICATIONS = NOTIFICATIONS.filter((n) => !n.unread).map((n) => n.id);
@@ -125,4 +142,28 @@ export const useUiStore = create<UiStore>((set) => ({
   setReminder: (key, value) => set((s) => ({ reminders: { ...s.reminders, [key]: value } })),
   appearance: "System",
   setAppearance: (appearance) => set({ appearance }),
+  trainerSlots: TRAINER_RECURRING_SLOTS,
+  toggleTrainerSlot: (id) =>
+    set((s) => ({
+      trainerSlots: s.trainerSlots.map((slot) => (slot.id === id ? { ...slot, enabled: !slot.enabled } : slot)),
+    })),
+  trainerOverrides: TRAINER_DATE_OVERRIDES,
+  addTrainerOverride: (dateTimeLabel, reasonLabel) =>
+    set((s) => ({
+      trainerOverrides: [{ id: `td-${Date.now()}`, dateTimeLabel, reasonLabel }, ...s.trainerOverrides],
+    })),
+  removeTrainerOverride: (id) =>
+    set((s) => ({
+      trainerOverrides: s.trainerOverrides.filter((o) => o.id !== id),
+    })),
+  trainerAttendance: TRAINER_ATTENDANCE,
+  setAttendanceStatus: (id, status) =>
+    set((s) => ({
+      trainerAttendance: s.trainerAttendance.map((a) => (a.id === id ? { ...a, status } : a)),
+    })),
+  mentorshipRequests: TRAINER_MENTORSHIP_REQUESTS,
+  respondMentorshipRequest: (id, nextStatus) =>
+    set((s) => ({
+      mentorshipRequests: s.mentorshipRequests.map((m) => (m.id === id ? { ...m, status: nextStatus } : m)),
+    })),
 }));

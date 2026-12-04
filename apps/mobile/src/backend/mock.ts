@@ -32,6 +32,8 @@ export function createMockBackend(now: () => number = Date.now, signedInAs?: str
       return { ...base, name: "Ananya Sharma", segment: "student", institution: "CBIT, Gandipet", interests: ["Software development"], skillsToLearn: ["React"], onboarded: true, onboardingStep: "done" };
     if (phone === "+919000000002")
       return { ...base, name: "Karthik Iyer", segment: "corporate", currentRole: "QA engineer", yearsExperience: 3, skillsToLearn: ["Python"], onboarded: true, onboardingStep: "done" };
+    if (phone === "+919000000005")
+      return { ...base, role: "provider", providerId: "priya-raman", name: "Priya Raman", segment: "corporate", currentRole: "Principal Instructor", yearsExperience: 9, skillsToLearn: ["System Design"], area: "Ameerpet", onboarded: true, onboardingStep: "done" };
     return null;
   };
   // Dev fixture hook: start already signed in as a seeded learner (screenshots, design review).
