@@ -7,6 +7,7 @@ import { useColorScheme } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { SessionProvider, useSession } from "../session/SessionProvider";
 import { redirectFor } from "../session/state";
+import { useUiStore } from "../session/uiStore";
 import { useFytFonts, usePalette } from "../theme";
 
 SplashScreen.preventAutoHideAsync().catch(() => undefined);
@@ -32,6 +33,8 @@ export default function RootLayout() {
   const [queryClient] = useState(() => new QueryClient({ defaultOptions: { mutations: { retry: 0 }, queries: { retry: 1 } } }));
   const p = usePalette();
   const scheme = useColorScheme();
+  const appearance = useUiStore((s) => s.appearance);
+  const darkStatus = appearance === "Dark" || (appearance === "System" && scheme === "dark");
 
   useEffect(() => {
     if (fontsLoaded || fontError) SplashScreen.hideAsync().catch(() => undefined);
@@ -43,7 +46,7 @@ export default function RootLayout() {
     <SafeAreaProvider>
       <QueryClientProvider client={queryClient}>
         <SessionProvider>
-          <StatusBar style={scheme === "dark" ? "light" : "dark"} />
+          <StatusBar style={darkStatus ? "light" : "dark"} />
           <SessionRouter />
           <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: p.paper }, animation: "fade" }} />
         </SessionProvider>

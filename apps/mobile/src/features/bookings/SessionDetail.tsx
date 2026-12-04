@@ -1,87 +1,174 @@
-import { ScrollView, StyleSheet, View } from "react-native";
-import { Button, FadeUp, Hairline, Icon, Kicker, LiveDot, Pill, Row, SectionTitle, TopBar, Txt } from "../../components";
+import * as Clipboard from "expo-clipboard";
+import { useRouter } from "expo-router";
+import { useState } from "react";
+import { Alert, Linking, Platform, Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { Banner, Button, FadeUp, Icon, KvRow, StickyBar, Ticket, TopBar, Txt } from "../../components";
 import type { Session } from "../../fixtures";
-import { useLayout, usePalette } from "../../theme";
+import { useUiStore } from "../../session/uiStore";
+import { font, useLayout, usePalette } from "../../theme";
 
-const tone = (s: Session["status"]) => (s === "Requested" ? "info" : "ok");
-
-/** S20 Session detail: what and when first (time in mono), the one action, then the facts as hairline rows. */
+/**
+ * S18 Session detail (v3): TopBar with session context (`Class 7 of 48`),
+ * perforated Azure Ticket, KvRow details (Trainer, Batch, Room opens, Meet code),
+ * Before class prep + info Banner, and StickyBar (`Add to calendar` | `Can't make it`).
+ */
 export function SessionDetail({ session, embedded }: { session: Session; embedded?: boolean }) {
   const p = usePalette();
+  const router = useRouter();
   const { gutter } = useLayout();
+  const cancelBooking = useUiStore((s) => s.cancelBooking);
+  const [copied, setCopied] = useState(false);
+  const [calendarAdded, setCalendarAdded] = useState(false);
+
   const online = session.where === "Google Meet";
-  const first = session.with.split(" ")[0] === "Dr." ? session.with.split(" ").slice(0, 2).join(" ") : session.with.split(" ")[0];
   const pad = { paddingHorizontal: gutter };
-  const note =
-    session.status === "Requested"
-      ? `${first} hasn't accepted yet. You'll get a notification once the call is confirmed. If the time doesn't work, you can pick another.`
-      : online && session.status !== "Link ready"
-        ? "The Google Meet link shows up here 10 minutes before the start."
-        : online
-          ? "The Meet room opens 10 minutes before the start. You don't need the Meet app; the browser works."
-          : `In person at ${session.where}. Carry a photo ID for the front desk.`;
+  const topTitle = session.kind === "Batch class" ? session.context.replace(/^MERN batch · /, "").replace(/^class/, "Class") : session.kind;
+
+  const joinMeet = () => {
+    if (session.meetCode) {
+      void Linking.openURL(`https://meet.google.com/${session.meetCode}`).catch(() => undefined);
+    }
+  };
+
+  const copyMeetCode = async () => {
+    if (!session.meetCode) return;
+    await Clipboard.setStringAsync(session.meetCode).catch(() => undefined);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1800);
+  };
+
+  const onCantMakeIt = () => {
+    const cancelAndLeave = () => {
+      cancelBooking(session.id);
+      if (router.canGoBack()) router.back();
+      else router.replace("/bookings" as never);
+    };
+    if (Platform.OS === "web") {
+      cancelAndLeave();
+      return;
+    }
+    Alert.alert("Can't make this session?", "Moving or cancelling a booking is free up to 2 hours before it starts.", [
+      { text: "Keep booking", style: "cancel" },
+      ...(session.courseId
+        ? [
+            {
+              text: "Pick another time",
+              onPress: () => router.push(`/book/${session.courseId}` as never),
+            },
+          ]
+        : []),
+      { text: "Cancel booking", style: "destructive", onPress: cancelAndLeave },
+    ]);
+  };
+
   return (
     <View style={styles.fill}>
-      {embedded ? null : <TopBar title="Booking" />}
+      {embedded ? null : <TopBar title={topTitle} />}
       <ScrollView contentContainerStyle={styles.pb}>
-        <FadeUp index={0} style={[styles.head, pad, { paddingTop: embedded ? 24 : 8 }]}>
-          <Kicker>{session.kind}</Kicker>
-          <Txt variant="h1" accessibilityRole="header">
-            {session.title}
-          </Txt>
-          <Txt variant="meta" tone="ink2">
-            {session.context}
-          </Txt>
-          <View style={styles.time}>
-            <Txt variant="monoXl">{session.time}</Txt>
-            <Txt variant="mono" tone="ink2">
-              to {session.end} · {session.dayLabel}
-            </Txt>
-          </View>
-          <View style={styles.status}>
-            {session.status === "Link ready" ? <LiveDot color={p.ok} /> : null}
-            <Pill label={session.status === "Requested" ? `Waiting for ${first}` : session.status} tone={tone(session.status)} icon={session.status === "Requested" ? "clock" : session.status === "Link ready" ? "video" : "check-circle"} />
-          </View>
+        <FadeUp index={0} style={[pad, { paddingTop: embedded ? 20 : 4 }]}>
+          <Ticket
+            variant="azure"
+            top={
+              <View>
+                <View style={styles.statusRow}>
+                  <View style={[styles.dot, { backgroundColor: session.status === "Link ready" ? p.bandLive : p.bandMuted }]} />
+                  <Txt variant="caption" tone="bandMuted">
+                    {session.day} · {session.status === "Link ready" ? "Meet link ready" : session.status}
+                  </Txt>
+                </View>
+                <View style={styles.timeRow}>
+                  <Txt variant="monoTicket" tone="onBand">
+                    {session.timeShort}
+                  </Txt>
+                  <Txt variant="mono" tone="bandMuted" style={styles.period}>
+                    {session.period}
+                  </Txt>
+                </View>
+                <Txt variant="h2" tone="onBand" style={styles.title}>
+                  {session.title}
+                </Txt>
+              </View>
+            }
+            bottom={
+              online ? (
+                <Button
+                  label={session.status === "Requested" ? "Meet link pending" : "Join on Google Meet"}
+                  variant="inverse"
+                  size="md"
+                  icon="video"
+                  disabled={session.status === "Requested"}
+                  onPress={joinMeet}
+                />
+              ) : (
+                <Txt variant="meta" tone="onBand">
+                  In person · {session.where}
+                </Txt>
+              )
+            }
+          />
         </FadeUp>
-        <FadeUp index={1} style={[styles.actions, pad]}>
-          {online && session.status === "Link ready" ? <Button label="Join on Google Meet" icon="video" onPress={() => undefined} /> : null}
-          <View style={styles.note}>
-            <Icon name={session.status === "Requested" ? "clock" : online ? "timer" : "pin"} size={20} color={p.ink3} />
-            <Txt variant="meta" tone="ink2" style={styles.flex}>
-              {note}
-            </Txt>
-          </View>
+
+        <FadeUp index={1} style={[pad, styles.kvSection]}>
+          <KvRow label="Trainer" right={<Txt variant="body">{session.with}</Txt>} />
+          <KvRow label="Batch" right={<Txt variant="body">{session.batchLabel}</Txt>} />
+          {session.roomOpens ? <KvRow label="Room opens" right={<Txt variant="mono">{session.roomOpens}</Txt>} /> : null}
+          {session.meetCode ? (
+            <KvRow
+              label="Meet code"
+              last
+              right={
+                <Pressable onPress={copyMeetCode} accessibilityRole="button" accessibilityLabel={`Copy Meet code ${session.meetCode}`} style={styles.copyRow}>
+                  <Txt variant="mono">{copied ? "Copied" : session.meetCode}</Txt>
+                  <Icon name={copied ? "check" : "copy"} size={16} color={copied ? p.ok : p.ink2} />
+                </Pressable>
+              }
+            />
+          ) : (
+            <KvRow label="Booking ref" last right={<Txt variant="mono">{session.ref}</Txt>} />
+          )}
         </FadeUp>
-        <FadeUp index={2}>
-          <SectionTitle title="Details" />
-          <Hairline />
-          <Row label="With" value={session.with} chevron={false} />
-          <Row label="Where" value={session.where} chevron={false} />
-          <Row label="Booking ref" value={session.ref} mono chevron={false} />
-          <Row label="Fee" value={session.kind === "Batch class" ? "Part of your batch" : "Free"} chevron={false} last />
-          <Hairline />
-          <Txt variant="meta" tone="ink2" style={[styles.policy, pad]}>
-            You can cancel or move this up to 2 hours before it starts. We'll remind you 1 hour and 15 minutes before.
+
+        <FadeUp index={2} style={pad}>
+          <Txt variant="h2" style={styles.prepHead}>
+            Before class
           </Txt>
-          <View style={[styles.actions, pad]}>
-            <Button label="Add to calendar" variant="secondary" size="md" block icon="calendar" onPress={() => undefined} />
-            <Button label="Move to another time" variant="secondary" size="md" block icon="clock" onPress={() => undefined} />
-            <Button label="Cancel booking" variant="ghost" size="md" block onPress={() => undefined} />
-          </View>
+          <Txt variant="body" tone="ink2" style={styles.prepBody}>
+            {session.prepNote ?? "Join 10 minutes early so you can test your audio before the session starts."}
+          </Txt>
+          <Banner tone="info" icon="info" style={styles.banner}>
+            {online
+              ? "No Meet app needed. The browser on your laptop works"
+              : `In person at ${session.where}. Carry a photo ID for the front desk`}
+          </Banner>
         </FadeUp>
       </ScrollView>
+
+      <StickyBar
+        left={
+          <Button
+            label={calendarAdded ? "Added to calendar" : "Add to calendar"}
+            variant="secondary"
+            size="lg"
+            onPress={() => setCalendarAdded(true)}
+          />
+        }
+        right={<Button label={"Can't make it"} variant="secondary" size="lg" onPress={onCantMakeIt} />}
+      />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
-  flex: { flex: 1 },
-  pb: { paddingBottom: 40 },
-  head: { gap: 8 },
-  time: { gap: 2, paddingTop: 8, paddingBottom: 4 },
-  status: { flexDirection: "row", alignItems: "center", gap: 4, marginLeft: -4 },
-  actions: { paddingTop: 20, gap: 10, alignItems: "stretch" },
-  note: { flexDirection: "row", gap: 10, alignItems: "flex-start" },
-  policy: { paddingTop: 16 },
+  pb: { paddingBottom: 32 },
+  statusRow: { flexDirection: "row", alignItems: "center", gap: 8 },
+  dot: { width: 6, height: 6, borderRadius: 3 },
+  timeRow: { flexDirection: "row", alignItems: "baseline", gap: 10, marginTop: 10 },
+  period: { fontSize: 15, fontFamily: font.mono },
+  title: { marginTop: 10 },
+  kvSection: { marginTop: 20 },
+  copyRow: { flexDirection: "row", alignItems: "center", gap: 8 },
+  prepHead: { marginTop: 24 },
+  prepBody: { marginTop: 6 },
+  banner: { marginTop: 16 },
 });

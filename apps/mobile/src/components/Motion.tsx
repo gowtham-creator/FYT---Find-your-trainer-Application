@@ -34,11 +34,11 @@ export function PressScale({ children, scaleTo = 0.97, style, ...rest }: Omit<Pr
     <APressable
       {...rest}
       onPressIn={(e) => {
-        if (!reduced) s.value = withTiming(scaleTo, { duration: dur.instant, easing: ease.standard });
+        if (!reduced) s.set(withTiming(scaleTo, { duration: dur.instant, easing: ease.standard }));
         rest.onPressIn?.(e);
       }}
       onPressOut={(e) => {
-        s.value = withSpring(1, spring.press);
+        s.set(withSpring(1, spring.press));
         rest.onPressOut?.(e);
       }}
       style={[style, a]}

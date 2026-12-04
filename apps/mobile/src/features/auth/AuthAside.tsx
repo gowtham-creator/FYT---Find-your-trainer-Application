@@ -1,39 +1,22 @@
 import { StyleSheet, View } from "react-native";
-import { FadeUp, Hairline, Icon, Kicker, Txt } from "../../components";
+import { FadeUp, Icon, Kicker, RailItem, Txt } from "../../components";
 import { OPEN_DEMOS } from "../../fixtures";
 import { usePalette } from "../../theme";
 
-/** "Open demos this week": a small slice of the timetable, shown before sign-in so the app explains itself. */
+/** "Demos with seats this week": uses the v3 TimeRail on sign-in before an account exists. */
 export function OpenDemos({ title = true }: { title?: boolean }) {
-  const p = usePalette();
   return (
     <View style={styles.wrap}>
-      {title ? <Kicker>Free demos with seats this week</Kicker> : null}
-      <View>
+      {title ? <Kicker>Demos with seats this week</Kicker> : null}
+      <View style={styles.rail}>
         {OPEN_DEMOS.map((d, i) => (
           <FadeUp key={d.title} index={i + 2}>
-            <View style={styles.row} accessible accessibilityLabel={`${d.when} ${d.time}: ${d.title} demo, ${d.who}, ${d.mode}`}>
-              <View style={styles.when}>
-                <Txt variant="caption" tone="ink3">
-                  {d.when}
-                </Txt>
-                <Txt variant="mono">{d.time}</Txt>
-              </View>
-              <View style={[styles.bar, { backgroundColor: i === 0 ? p.accent : p.lineStrong }]} />
-              <View style={styles.flex}>
-                <Txt variant="label">{d.title}</Txt>
-                <Txt variant="meta" tone="ink2" numberOfLines={1}>
-                  {d.who}
-                </Txt>
-                <View style={styles.mode}>
-                  <Icon name={d.mode === "Online" ? "video" : "pin"} size={16} color={p.ink3} />
-                  <Txt variant="caption" tone="ink3">
-                    {d.mode}
-                  </Txt>
-                </View>
-              </View>
-            </View>
-            {i < OPEN_DEMOS.length - 1 ? <Hairline inset={88} /> : null}
+            <RailItem time={d.time} sub={d.when} first={i === 0} last={i === OPEN_DEMOS.length - 1} insetPadding={false}>
+              <Txt variant="label">{d.title}</Txt>
+              <Txt variant="meta" tone="ink2" numberOfLines={2}>
+                {d.who}
+              </Txt>
+            </RailItem>
           </FadeUp>
         ))}
       </View>
@@ -77,11 +60,8 @@ export function NextSteps({ step }: { step: 1 | 2 }) {
 
 const styles = StyleSheet.create({
   wrap: { gap: 12 },
+  rail: { paddingTop: 2 },
   flex: { flex: 1, minWidth: 0, gap: 2 },
-  row: { flexDirection: "row", gap: 12, paddingVertical: 12, alignItems: "stretch" },
-  when: { width: 64, gap: 2 },
-  bar: { width: 2, borderRadius: 1 },
-  mode: { flexDirection: "row", alignItems: "center", gap: 4, marginTop: 2 },
   step: { flexDirection: "row", gap: 14, alignItems: "flex-start", paddingVertical: 6 },
   num: { width: 28, height: 28, borderRadius: 14, borderWidth: 1, alignItems: "center", justifyContent: "center" },
 });

@@ -71,8 +71,8 @@ export const ROUTES = {
 } as const;
 
 const LEARNER_TABS: readonly string[] = [ROUTES.home, ROUTES.explore, ROUTES.bookings, ROUTES.profile];
-/** Signed-in stacks pushed over the tabs: course detail, booking flow, session detail. */
-const LEARNER_STACKS: readonly string[] = ["/courses/", "/book/", "/bookings/", "/dev/"];
+/** Signed-in stacks pushed over the tabs: course detail, booking flow, session detail, notifications, profile sub-screens. */
+const LEARNER_STACKS: readonly string[] = ["/courses/", "/book/", "/bookings/", "/trainers/", "/institutes/", "/notifications", "/profile/", "/dev/"];
 
 /**
  * Where the router must go for `state` when it is at `path`, or null to stay.

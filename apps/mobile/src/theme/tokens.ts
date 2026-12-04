@@ -14,14 +14,19 @@ export interface Palette {
   ink: string;
   ink2: string;
   ink3: string;
+  /** Inverse text/icon color when placed on a solid `ink` fill (selected chips, day/slot pills). */
+  onInk: string;
   accent: string;
   accentPressed: string;
   accentSoft: string;
   onAccentSoft: string;
   accentInk: string;
-  /** The one committed-azure surface per screen (Home tonight panel) and the ink on it. */
+  /** The one committed-azure surface per screen (Home & Session tickets) and its inks. */
   band: string;
   onBand: string;
+  bandMuted: string;
+  bandDash: string;
+  bandLive: string;
   ok: string;
   okSoft: string;
   onOkSoft: string;
@@ -44,42 +49,46 @@ export interface Palette {
 }
 
 export const light: Palette = {
-  paper: "#F5F7FB",
+  paper: "#F6F7F9",
   surface: "#FFFFFF",
-  sunken: "#EEF1F7",
+  sunken: "#EEF0F4",
   raised: "#FFFFFF",
-  line: "#E3E7EF",
-  lineStrong: "#CDD3DF",
-  lineField: "#8A93AB",
+  line: "rgba(15,27,61,0.08)",
+  lineStrong: "rgba(15,27,61,0.14)",
+  lineField: "rgba(15,27,61,0.14)",
   ink: "#0F1B3D",
-  ink2: "#475472",
-  ink3: "#636B88",
+  ink2: "#4A5470",
+  ink3: "#6B7390",
+  onInk: "#FFFFFF",
   accent: "#1E4FB8",
   accentPressed: "#1A45A0",
-  accentSoft: "#E8EFFC",
+  accentSoft: "#EAF0FB",
   onAccentSoft: "#1A45A0",
   accentInk: "#FFFFFF",
   band: "#1E4FB8",
   onBand: "#FFFFFF",
-  ok: "#059669",
-  okSoft: "#E3F5EE",
-  onOkSoft: "#047857",
+  bandMuted: "rgba(255,255,255,0.78)",
+  bandDash: "rgba(255,255,255,0.32)",
+  bandLive: "#7CF0C9",
+  ok: "#0F7A5A",
+  okSoft: "#E6F4EE",
+  onOkSoft: "#0F7A5A",
   warn: "#CF4215",
   warnSoft: "#FCEBE6",
   onWarnSoft: "#A83510",
-  bad: "#E11D48",
-  badSoft: "#FDE8EC",
-  onBadSoft: "#BE123C",
+  bad: "#B4233F",
+  badSoft: "#FBEBEE",
+  onBadSoft: "#B4233F",
   info: "#0284C7",
   infoSoft: "#E3F2FB",
   onInfoSoft: "#0369A1",
   teal: "#0E9F8E",
   tealSoft: "#E0F5F2",
   onTealSoft: "#0B6B60",
-  scrim: "rgba(15,27,61,0.45)",
+  scrim: "rgba(15,27,61,0.32)",
   shadow: "#0F1B3D",
-  skeleton: "#EEF1F7",
-  skeletonHi: "#F7F9FC",
+  skeleton: "#EEF0F4",
+  skeletonHi: "#F6F7F9",
 };
 
 export const dark: Palette = {
@@ -93,6 +102,7 @@ export const dark: Palette = {
   ink: "#F1F3F8",
   ink2: "#C6CBDA",
   ink3: "#8B92A6",
+  onInk: "#0B0F19",
   accent: "#6FA0FF",
   accentPressed: "#8AB3FF",
   accentSoft: "#1A2747",
@@ -100,6 +110,9 @@ export const dark: Palette = {
   accentInk: "#0B1530",
   band: "#1F3F86",
   onBand: "#F1F3F8",
+  bandMuted: "rgba(241,243,248,0.78)",
+  bandDash: "rgba(241,243,248,0.28)",
+  bandLive: "#7CF0C9",
   ok: "#34D399",
   okSoft: "#0F2E26",
   onOkSoft: "#34D399",
@@ -128,4 +141,4 @@ export const GUTTER = 20;
 export const TOUCH = 48;
 
 /** Radii (spec §4.2). `control`/`card`/`sheet` kept as aliases for older screens. */
-export const radius = { r6: 6, r12: 12, r16: 16, r20: 20, r24: 24, pill: 999, control: 12, card: 16, sheet: 24 } as const;
+export const radius = { r6: 6, r10: 10, r12: 12, r14: 14, r16: 16, r20: 20, r24: 24, pill: 999, control: 12, card: 14, sheet: 20 } as const;

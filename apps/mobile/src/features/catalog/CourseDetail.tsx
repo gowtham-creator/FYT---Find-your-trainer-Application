@@ -1,16 +1,17 @@
 import { useRouter } from "expo-router";
-import { ScrollView, StyleSheet, View } from "react-native";
-import { Avatar, Button, FactStrip, FadeUp, Hairline, Icon, IconButton, Kicker, MetaLine, RailItem, Row, SectionTitle, SplitView, StickyBar, TopBar, Txt } from "../../components";
+import { Pressable, ScrollView, Share, StyleSheet, View } from "react-native";
+import { Avatar, Button, Card, FactStrip, FadeUp, Hairline, Icon, IconButton, Kicker, RailItem, Row, SectionTitle, SplitView, StickyBar, TopBar, Txt } from "../../components";
 import { inr, type Course } from "../../fixtures";
-import { useColumn, useLayout, usePalette, useTwoPane } from "../../theme";
+import { useUiStore } from "../../session/uiStore";
+import { font, useColumn, useLayout, usePalette, useTwoPane } from "../../theme";
+
+const SHADES_LIGHT = ["#C9D7F3", "#7F9EDC", "#3F6CC9", "#1E4FB8", "#0F1B3D"] as const;
+const SHADES_DARK = ["#1E2E52", "#2D4782", "#3F6CC9", "#6FA0FF", "#F1F3F8"] as const;
 
 /**
- * S13 Course detail. Title block, the place/mode/next-batch lines, a mono
- * fact strip, then reading sections and a sticky fee + action bar.
- * `embedded` renders it as the detail pane of Explore. Pushed on a wide
- * landscape window it becomes two panes: the pitch on the left, the
- * decision (batches, curriculum, fee and the button) on the right, so price
- * and action stay together in one half.
+ * S10 Course detail (v3): kicker, title, institute link, FactStrip,
+ * "N weeks at a glance" syllabus strip card, "You leave with" teal checks,
+ * trainer + batches, and sticky fee + Book a free demo bar.
  */
 export function CourseDetail({ course, embedded }: { course: Course; embedded?: boolean }) {
   const p = usePalette();
@@ -19,56 +20,97 @@ export function CourseDetail({ course, embedded }: { course: Course; embedded?: 
   const column = useColumn(720);
   const twoPane = useTwoPane() && !embedded;
   const pad = { paddingHorizontal: gutter };
-  const mode = course.mode === "Online + Class" ? "Online or in the classroom" : course.mode === "Online" ? "Online, on Google Meet" : "In the classroom";
+  const savedIds = useUiStore((s) => s.savedCourseIds);
+  const toggleSaved = useUiStore((s) => s.toggleSavedCourse);
+  const saved = savedIds.includes(course.id);
+  const isDark = p.paper === "#0B0F19";
+  const shades = isDark ? SHADES_DARK : SHADES_LIGHT;
+
+  const weekBars = course.syllabusPhases.flatMap((phase) =>
+    Array.from({ length: phase.weeks }, (_, idx) => ({
+      key: `${phase.label}-${idx}`,
+      color: shades[phase.shade],
+    })),
+  );
+
+  const onShare = () => {
+    void Share.share({
+      message: `${course.title} at ${course.institute}, ${course.area} (${course.weeks} weeks, ${inr(course.fee)}). Free demo on FYT.`,
+    }).catch(() => undefined);
+  };
 
   const head = (
     <FadeUp index={0} style={[pad, styles.titleBlock]}>
-      <Kicker>{`${course.category} · course`}</Kicker>
+      <Kicker>{`${course.category} course`}</Kicker>
       <Txt variant="h1" accessibilityRole="header">
         {course.title}
       </Txt>
-      <View style={styles.meta}>
-        <MetaLine icon="institute">
-          <Txt variant="meta" tone="accent">
+      <Pressable onPress={() => router.push(`/institutes/${course.instituteId}` as never)} accessibilityRole="link" style={styles.instLink}>
+        <Txt variant="meta" tone="ink2">
+          <Txt variant="meta" style={{ fontFamily: font.sansMedium, color: p.onAccentSoft }}>
             {course.institute}
           </Txt>
           , {course.area}
-        </MetaLine>
-        <MetaLine icon="video">{mode}</MetaLine>
-        <MetaLine icon="calendar">
-          Next batch <Txt variant="meta" mono tone="ink">{course.nextBatch}</Txt> · {course.batchDays}, <Txt variant="meta" mono tone="ink2">{course.batchTime}</Txt>
-        </MetaLine>
-      </View>
+        </Txt>
+      </Pressable>
       <FactStrip
         style={styles.strip}
         facts={[
           { value: `${course.weeks} wk`, label: "Duration" },
           { value: String(course.sessions), label: "Live classes" },
-          { value: course.rating.toFixed(1), label: "Rating", icon: "star" },
+          { value: course.rating.toFixed(1), label: `${course.reviewsCount} reviews` },
         ]}
       />
     </FadeUp>
   );
 
-  const pitch = (
+  const syllabus = (
     <FadeUp index={1}>
-      <SectionTitle title="About the course" />
-      <Txt variant="bodyLg" style={[pad, styles.reading]}>
-        {course.summary}
-      </Txt>
-      <SectionTitle title="By the end you can" />
-      <View style={[pad, styles.outcomes]}>
-        {course.outcomes.map((o) => (
-          <View key={o} style={styles.outcome}>
-            <Icon name="check-circle" size={20} weight="fill" color={p.accent} />
-            <Txt variant="body" style={styles.flex}>
-              {o}
-            </Txt>
+      <SectionTitle title={`${course.weeks} weeks at a glance`} />
+      <View style={pad}>
+        <Card>
+          <View style={styles.weekStrip} accessibilityElementsHidden>
+            {weekBars.map((b) => (
+              <View key={b.key} style={[styles.weekCell, { backgroundColor: b.color }]} />
+            ))}
+          </View>
+          <View style={styles.phaseRow}>
+            {course.syllabusPhases.map((phase) => (
+              <View key={`${phase.label}-${phase.shade}`} style={{ flex: phase.weeks }}>
+                <Txt variant="caption" tone="ink2" style={styles.phaseText} numberOfLines={1}>
+                  {phase.label}
+                </Txt>
+              </View>
+            ))}
+          </View>
+          <Txt variant="caption" tone="ink3" style={[styles.regular, styles.mt4]}>
+            {course.syllabusNote}
+          </Txt>
+        </Card>
+      </View>
+
+      <SectionTitle title="You leave with" />
+      <View style={pad}>
+        {course.outcomes.map((o, i) => (
+          <View key={o}>
+            <View style={styles.outcome}>
+              <Icon name="check" size={16} weight="bold" color={p.teal} />
+              <Txt variant="body" style={styles.flex}>
+                {o}
+              </Txt>
+            </View>
+            {i < course.outcomes.length - 1 ? <Hairline /> : null}
           </View>
         ))}
       </View>
+
+      <SectionTitle title="About the course" />
+      <Txt variant="body" tone="ink2" style={[pad, styles.reading]}>
+        {course.summary}
+      </Txt>
+
       <SectionTitle title="Who teaches it" />
-      <View style={[pad, styles.trainer]}>
+      <Pressable onPress={() => router.push(`/trainers/${course.trainerId}` as never)} accessibilityRole="button" style={[pad, styles.trainer]}>
         <Avatar name={course.trainer} size={56} />
         <View style={styles.flex}>
           <Txt variant="h3">{course.trainer}</Txt>
@@ -76,23 +118,18 @@ export function CourseDetail({ course, embedded }: { course: Course; embedded?: 
             {course.trainerLine}
           </Txt>
         </View>
-      </View>
+        <Icon name="chevron" size={16} color={p.ink3} />
+      </Pressable>
     </FadeUp>
   );
 
   const plan = (
     <FadeUp index={2}>
-      <SectionTitle title="Batches" caption="Reserving a seat is free. The institute confirms within one working day." />
-      <Hairline />
-      <Row label={`Starts ${course.nextBatch}`} sub={`${course.batchDays}, ${course.batchTime} · 12 of 30 seats left`} chevron={false} right={<Button label="Reserve" variant="tonal" size="sm" onPress={() => undefined} />} />
-      <Row label="Starts 5 Dec" sub="Sat Sun, 10:00 am · 4 of 25 seats left" chevron={false} last right={<Button label="Reserve" variant="tonal" size="sm" onPress={() => undefined} />} />
-      <Hairline />
-
       <SectionTitle title="Week by week" caption={`${course.modules.length} modules over ${course.weeks} weeks`} />
       <View style={styles.railWrap}>
         {course.modules.map((m, i) => (
           <RailItem key={m.weeks} time={m.weeks} first={i === 0} last={i === course.modules.length - 1}>
-            <Txt variant="h3">{m.title}</Txt>
+            <Txt variant="label">{m.title}</Txt>
             <Txt variant="meta" tone="ink2">
               {m.detail}
             </Txt>
@@ -114,12 +151,12 @@ export function CourseDetail({ course, embedded }: { course: Course; embedded?: 
       left={
         <>
           <Txt variant="monoLg">{inr(course.fee)}</Txt>
-          <Txt variant="caption" tone="ink3">
-            Demo is free
+          <Txt variant="caption" tone="ink3" style={styles.regular}>
+            The demo class is free
           </Txt>
         </>
       }
-      right={<Button label="Book a free demo" size="md" block={false} onPress={() => router.push(`/book/${course.id}` as never)} />}
+      right={<Button label="Book a free demo" size="lg" block={false} onPress={() => router.push(`/book/${course.id}` as never)} />}
     />
   );
 
@@ -127,8 +164,15 @@ export function CourseDetail({ course, embedded }: { course: Course; embedded?: 
     <TopBar
       actions={
         <>
-          <IconButton name="share" label="Share course" />
-          <IconButton name="bookmark" label="Save course" />
+          <IconButton name="share" label="Share course" onPress={onShare} />
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={saved ? "Remove from saved courses" : "Save course"}
+            onPress={() => toggleSaved(course.id)}
+            style={({ pressed }) => [styles.iconBtn, { opacity: pressed ? 0.6 : 1 }]}
+          >
+            <Icon name="bookmark" size={24} weight={saved ? "fill" : "regular"} color={saved ? p.accent : p.ink} />
+          </Pressable>
         </>
       }
     />
@@ -142,7 +186,7 @@ export function CourseDetail({ course, embedded }: { course: Course; embedded?: 
           lead={
             <ScrollView contentContainerStyle={styles.scroll}>
               {head}
-              {pitch}
+              {syllabus}
             </ScrollView>
           }
           detail={
@@ -161,7 +205,7 @@ export function CourseDetail({ course, embedded }: { course: Course; embedded?: 
       {top}
       <ScrollView contentContainerStyle={[styles.scroll, embedded ? null : column]}>
         {head}
-        {pitch}
+        {syllabus}
         {plan}
       </ScrollView>
       {bar}
@@ -171,14 +215,20 @@ export function CourseDetail({ course, embedded }: { course: Course; embedded?: 
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
-  flex: { flex: 1 },
+  flex: { flex: 1, minWidth: 0 },
+  regular: { fontFamily: font.sans },
+  mt4: { marginTop: 4 },
   scroll: { paddingBottom: 40 },
-  titleBlock: { gap: 10, paddingTop: 8 },
-  meta: { gap: 6, paddingTop: 2 },
+  titleBlock: { gap: 6, paddingTop: 6 },
+  instLink: { alignSelf: "flex-start", paddingVertical: 2 },
   strip: { marginTop: 14 },
+  weekStrip: { flexDirection: "row", gap: 3 },
+  weekCell: { flex: 1, height: 28, borderRadius: 4 },
+  phaseRow: { flexDirection: "row", gap: 3, marginTop: 4 },
+  phaseText: { fontSize: 12, lineHeight: 16, fontFamily: font.sans },
+  outcome: { flexDirection: "row", gap: 12, alignItems: "flex-start", paddingVertical: 10 },
   reading: { maxWidth: 600 },
-  outcomes: { gap: 12 },
-  outcome: { flexDirection: "row", gap: 12, alignItems: "flex-start" },
   railWrap: { marginTop: 4 },
-  trainer: { flexDirection: "row", gap: 14, alignItems: "center" },
+  trainer: { flexDirection: "row", gap: 14, alignItems: "center", paddingVertical: 6 },
+  iconBtn: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
 });

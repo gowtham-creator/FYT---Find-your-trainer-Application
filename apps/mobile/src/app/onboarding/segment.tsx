@@ -1,73 +1,86 @@
-import { Feather } from "@expo/vector-icons";
 import { useMutation } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
-import type { ComponentProps } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
+import { useState } from "react";
+import { StyleSheet, View } from "react-native";
 import type { Segment } from "@fyt/domain";
 import { backend, BackendError } from "../../backend";
-import { Screen, Txt } from "../../components";
+import { Button, Icon, PressScale, RadioDot, Screen, Txt, type IconName } from "../../components";
 import { messageFor } from "../../lib/messages";
 import { ROUTES } from "../../session/state";
 import { useSessionStore } from "../../session/store";
 import { radius, usePalette } from "../../theme";
 
-const OPTIONS: { segment: Segment; title: string; body: string; icon: ComponentProps<typeof Feather>["name"] }[] = [
-  { segment: "student", title: "Student", body: "Courses, institutes and trainers to start your career.", icon: "book-open" },
-  { segment: "corporate", title: "Working professional", body: "Mentors, upskilling courses and consultants for your next role.", icon: "briefcase" },
+const OPTIONS: { segment: Segment; title: string; body: string; icon: IconName }[] = [
+  {
+    segment: "student",
+    title: "Student or fresher",
+    body: "Full courses with placement help, weekday evening and weekend batches",
+    icon: "book-open",
+  },
+  {
+    segment: "corporate",
+    title: "Working professional",
+    body: "Short upskilling batches, weekend slots and 1-on-1 mentor calls",
+    icon: "briefcase",
+  },
 ];
 
-/** Onboarding step 1. Saving the segment replaces to the details step. */
+/** S05 Who's learning: step 1 of 2. */
 export default function SegmentPicker() {
   const p = usePalette();
   const current = useSessionStore((s) => s.userDoc?.segment ?? null);
   const router = useRouter();
-  // redirectFor lets "details" learners stay on this screen (to change their answer), so the
-  // session router never moves them on by itself: replace to details once the save lands.
+  const [selected, setSelected] = useState<Segment>(current ?? "student");
+
   const save = useMutation({
     mutationFn: (segment: Segment) => backend().saveProfile({ step: "segment", segment }),
     onSuccess: () => router.replace(ROUTES.details as never),
   });
 
   return (
-    <Screen>
+    <Screen footer={<Button label="Continue" onPress={() => save.mutate(selected)} loading={save.isPending} />}>
       <View style={styles.head}>
-        <Txt variant="eyebrow" tone="ink3">
+        <Txt variant="caption" tone="ink3">
           Step 1 of 2
         </Txt>
-        <Txt variant="headline" accessibilityRole="header">
-          Which describes you?
+        <Txt variant="h1" accessibilityRole="header">
+          Which describes you
         </Txt>
         <Txt variant="body" tone="ink2">
-          {"We'll tailor what you see first. You can change this later in your profile."}
+          This decides which batches and timings you see first. You can change it later in Profile.
         </Txt>
       </View>
-      {OPTIONS.map((o) => {
-        const selected = save.variables === o.segment ? true : !save.isPending && current === o.segment;
-        return (
-          <Pressable
-            key={o.segment}
-            accessibilityRole="radio"
-            accessibilityState={{ selected, busy: save.isPending && save.variables === o.segment }}
-            disabled={save.isPending}
-            onPress={() => save.mutate(o.segment)}
-            style={({ pressed }) => [
-              styles.card,
-              { backgroundColor: selected ? p.accentSoft : p.surface, borderColor: selected ? p.accent : p.line, opacity: pressed ? 0.9 : 1 },
-            ]}
-          >
-            <View style={[styles.icon, { backgroundColor: p.sunken, borderColor: p.line }]}>
-              <Feather name={o.icon} size={20} color={p.ink} />
-            </View>
-            <View style={styles.text}>
-              <Txt variant="cardTitle">{o.title}</Txt>
-              <Txt variant="meta" tone="ink2">
-                {o.body}
-              </Txt>
-            </View>
-            <Feather name={selected ? "check-circle" : "chevron-right"} size={20} color={selected ? p.onAccentSoft : p.ink3} />
-          </Pressable>
-        );
-      })}
+      <View style={styles.cards}>
+        {OPTIONS.map((o) => {
+          const on = selected === o.segment;
+          return (
+            <PressScale
+              key={o.segment}
+              accessibilityRole="radio"
+              accessibilityState={{ selected: on }}
+              disabled={save.isPending}
+              onPress={() => setSelected(o.segment)}
+              style={[
+                styles.card,
+                {
+                  backgroundColor: p.surface,
+                  borderColor: on ? p.accent : p.line,
+                  borderWidth: on ? 1.5 : 1,
+                },
+              ]}
+            >
+              <Icon name={o.icon} size={24} color={on ? p.accent : p.ink2} />
+              <View style={styles.text}>
+                <Txt variant="h3">{o.title}</Txt>
+                <Txt variant="meta" tone="ink2">
+                  {o.body}
+                </Txt>
+              </View>
+              <RadioDot selected={on} />
+            </PressScale>
+          );
+        })}
+      </View>
       {save.error ? (
         <Txt variant="caption" tone="bad">
           {messageFor(save.error instanceof BackendError ? save.error.code : undefined)}
@@ -78,8 +91,8 @@ export default function SegmentPicker() {
 }
 
 const styles = StyleSheet.create({
-  head: { gap: 8, paddingTop: 24, paddingBottom: 8 },
-  card: { flexDirection: "row", alignItems: "center", gap: 12, padding: 16, borderRadius: radius.card, borderWidth: 1, minHeight: 88 },
-  icon: { width: 44, height: 44, borderRadius: radius.control, borderWidth: 1, alignItems: "center", justifyContent: "center" },
+  head: { gap: 6, paddingTop: 16, paddingBottom: 12 },
+  cards: { gap: 12 },
+  card: { flexDirection: "row", alignItems: "flex-start", gap: 14, padding: 18, borderRadius: radius.r14 },
   text: { flex: 1, gap: 2 },
 });

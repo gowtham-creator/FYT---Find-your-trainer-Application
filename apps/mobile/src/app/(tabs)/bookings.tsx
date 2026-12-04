@@ -1,106 +1,147 @@
 import { useRouter } from "expo-router";
 import { Fragment, useState } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
-import { Eyebrow, Hairline, LargeTitle, Page, Pill, Progress, RailItem, Segmented, SplitView, Txt } from "../../components";
+import { Card, Eyebrow, LargeTitle, Page, Progress, RailItem, Segmented, SplitView, StatusTag, TextLink, Txt } from "../../components";
 import { SessionDetail } from "../../features/bookings/SessionDetail";
-import { BATCH, PAST, SESSIONS } from "../../fixtures";
-import { useLayout, usePalette } from "../../theme";
+import { BATCH, PAST } from "../../fixtures";
+import { useUiStore } from "../../session/uiStore";
+import { font, useLayout, usePalette } from "../../theme";
 
 /** Pill text that says what the learner is waiting for, not the internal state. */
-export const statusLabel = (status: string, who: string) => (status === "Requested" ? `Waiting for ${who.split(" ")[0]}` : status);
+export const statusLabel = (status: string, who: string) =>
+  status === "Requested"
+    ? `Waiting for ${who.split(" ")[0]}`
+    : status === "Link ready"
+      ? "Meet link ready"
+      : status;
 
-/** S19 Bookings: day groups on one time rail. Width ≥ 600: the selected session opens beside the list. */
+/** S16 Upcoming + S17 Past Bookings: segmented control + sentence-case day groups on the TimeRail. */
 export default function Bookings() {
   const p = usePalette();
   const router = useRouter();
   const { gutter, split } = useLayout();
+  const sessions = useUiStore((s) => s.sessions);
   const [view, setView] = useState<"Upcoming" | "Past">("Upcoming");
-  const [selected, setSelected] = useState(SESSIONS[0].id);
+  const [selected, setSelected] = useState(sessions[0]?.id ?? "b1");
   const open = (id: string) => (split ? setSelected(id) : router.push(`/bookings/${id}` as never));
-  const days = [...new Set(SESSIONS.map((s) => s.day))];
+
+  const days = [...new Set(sessions.map((s) => s.day))];
+  const pastGroups = ["This week", "Earlier"] as const;
 
   const list = (
     <ScrollView contentContainerStyle={styles.pb}>
-      <LargeTitle title="Bookings" sub="Demos, mentor calls and your batch classes" />
+      <LargeTitle title="Bookings" />
       <View style={{ paddingHorizontal: gutter }}>
         <Segmented options={["Upcoming", "Past"] as const} value={view} onChange={setView} />
       </View>
+
       {view === "Upcoming" ? (
         <>
-          <Eyebrow>Your batch</Eyebrow>
-          <View style={[styles.batch, { paddingHorizontal: gutter }]}>
-            <Txt variant="h3">{BATCH.course}</Txt>
-            <Txt variant="meta" tone="ink2">
-              {BATCH.days} at <Txt variant="meta" mono tone="ink2">{BATCH.time}</Txt> · {BATCH.institute}
-            </Txt>
-            <View style={styles.mt6}>
-              <Progress value={BATCH.attended} of={BATCH.of} />
-            </View>
-            <Txt variant="caption" tone="onTealSoft">
-              <Txt variant="caption" mono tone="onTealSoft">{BATCH.attended}</Txt> of <Txt variant="caption" mono tone="onTealSoft">{BATCH.of}</Txt> classes attended
-            </Txt>
+          <View style={[styles.batchWrap, { paddingHorizontal: gutter }]}>
+            <Card>
+              <Txt variant="caption" tone="ink3">
+                Your batch
+              </Txt>
+              <Txt variant="label" style={styles.mt2}>
+                {BATCH.course}
+              </Txt>
+              <Txt variant="meta" tone="ink2">
+                {BATCH.days} at{" "}
+                <Txt variant="meta" mono tone="ink2">
+                  {BATCH.time}
+                </Txt>
+              </Txt>
+              <View style={styles.mt8}>
+                <Progress value={BATCH.attended} of={BATCH.of} />
+              </View>
+              <Txt variant="caption" tone="ink3" style={[styles.regular, styles.mt4]}>
+                {BATCH.attended} of {BATCH.of} classes attended
+              </Txt>
+            </Card>
           </View>
+
           {days.map((d) => {
-            const items = SESSIONS.filter((s) => s.day === d);
+            const items = sessions.filter((s) => s.day === d);
             return (
               <Fragment key={d}>
                 <Eyebrow>{d}</Eyebrow>
-                {items.map((s, i) => (
-                  <View key={s.id} style={split && s.id === selected ? { backgroundColor: p.accentSoft } : undefined}>
-                    <RailItem time={s.time} sub={s.end} first={i === 0} last={i === items.length - 1} active={s.status === "Link ready"} onPress={() => open(s.id)}>
-                      <Txt variant="h3">{s.title}</Txt>
-                      <Txt variant="meta" tone="ink2" numberOfLines={1}>
-                        {s.context}
-                      </Txt>
-                      <Txt variant="meta" tone="ink3" numberOfLines={1}>
-                        with {s.with}
-                      </Txt>
-                      <View style={styles.mt6}>
-                        <Pill label={statusLabel(s.status, s.with)} tone={s.status === "Requested" ? "info" : "ok"} icon={s.status === "Requested" ? "clock" : s.status === "Link ready" ? "video" : "check-circle"} />
-                      </View>
-                    </RailItem>
-                  </View>
-                ))}
+                {items.map((s, i) => {
+                  const dotColor = s.status === "Requested" ? p.info : p.ok;
+                  return (
+                    <View key={s.id} style={split && s.id === selected ? { backgroundColor: p.accentSoft } : undefined}>
+                      <RailItem
+                        time={s.time}
+                        sub={s.end}
+                        first={i === 0}
+                        last={i === items.length - 1}
+                        active={s.status === "Link ready"}
+                        onPress={() => open(s.id)}
+                      >
+                        <Txt variant="label">{s.title}</Txt>
+                        <Txt variant="meta" tone="ink2" numberOfLines={1}>
+                          {s.context}
+                        </Txt>
+                        <StatusTag label={statusLabel(s.status, s.with)} dotColor={dotColor} />
+                      </RailItem>
+                    </View>
+                  );
+                })}
               </Fragment>
             );
           })}
         </>
       ) : (
         <>
-          <Eyebrow>November</Eyebrow>
-          <Hairline />
-          {PAST.map((s) => (
-            <View key={s.id}>
-              <View style={[styles.past, { paddingHorizontal: gutter }]}>
-                <Txt variant="mono" tone="ink2" style={styles.pastDate}>
-                  {s.date}
-                </Txt>
-                <Txt variant="body" style={styles.flex}>
-                  {s.title}
-                </Txt>
-                <Pill label={s.status} tone={s.status === "Attended" ? "teal" : "bad"} icon={s.status === "Attended" ? "check-circle" : "close"} />
-              </View>
-              <Hairline inset={gutter} />
-            </View>
-          ))}
+          {pastGroups.map((grp) => {
+            const items = PAST.filter((x) => x.group === grp);
+            return (
+              <Fragment key={grp}>
+                <Eyebrow>{grp}</Eyebrow>
+                {items.map((item, i) => (
+                  <RailItem
+                    key={item.id}
+                    time={item.time}
+                    sub={item.dayShort}
+                    first={i === 0}
+                    last={i === items.length - 1}
+                  >
+                    <Txt variant="label">{item.title}</Txt>
+                    <Txt variant="meta" tone="ink2">
+                      {item.context}
+                    </Txt>
+                    <StatusTag
+                      label={item.status}
+                      dotColor={item.status === "Missed" ? p.ink3 : p.teal}
+                    />
+                    {item.status === "Missed" && item.courseId ? (
+                      <View style={styles.mt6}>
+                        <TextLink label="Book another time" onPress={() => router.push(`/book/${item.courseId}` as never)} />
+                      </View>
+                    ) : null}
+                  </RailItem>
+                ))}
+              </Fragment>
+            );
+          })}
         </>
       )}
     </ScrollView>
   );
 
-  const session = SESSIONS.find((s) => s.id === selected) ?? SESSIONS[0];
+  const session = sessions.find((s) => s.id === selected) ?? sessions[0];
   return (
     <Page>
-      <SplitView lead={list} detail={<SessionDetail key={session.id} session={session} embedded />} />
+      <SplitView lead={list} detail={session ? <SessionDetail key={session.id} session={session} embedded /> : null} />
     </Page>
   );
 }
 
 const styles = StyleSheet.create({
-  flex: { flex: 1, minWidth: 0 },
   pb: { paddingBottom: 32 },
-  batch: { gap: 6 },
+  regular: { fontFamily: font.sans },
+  batchWrap: { paddingTop: 18 },
+  mt2: { marginTop: 2 },
+  mt4: { marginTop: 4 },
   mt6: { marginTop: 6 },
-  past: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 14 },
-  pastDate: { width: 92 },
+  mt8: { marginTop: 8 },
 });

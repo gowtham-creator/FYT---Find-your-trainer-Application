@@ -1,6 +1,6 @@
 import { forwardRef, useState, type ComponentRef, type ReactNode } from "react";
 import { StyleSheet, TextInput, View, type TextInputProps } from "react-native";
-import { font, radius, TOUCH, usePalette } from "../theme";
+import { font, radius, usePalette } from "../theme";
 import { Txt } from "./Txt";
 
 interface Props extends TextInputProps {
@@ -17,13 +17,13 @@ export const TextField = forwardRef<ComponentRef<typeof TextInput>, Props>(funct
   const [focused, setFocused] = useState(false);
   return (
     <View style={styles.wrap}>
-      <Txt variant="caption" tone="ink2">
+      <Txt variant="meta" style={{ fontFamily: font.sansMedium, color: p.ink }}>
         {label}
       </Txt>
       <View
         style={[
           styles.box,
-          { backgroundColor: p.surface, borderColor: error ? p.bad : focused ? p.accent : p.lineField, borderWidth: focused || error ? 2 : 1 },
+          { backgroundColor: p.surface, borderColor: error ? p.bad : focused ? p.accent : p.lineField, borderWidth: focused || error ? 1.5 : 1 },
         ]}
       >
         {prefix}
@@ -57,7 +57,7 @@ export const TextField = forwardRef<ComponentRef<typeof TextInput>, Props>(funct
 });
 
 const styles = StyleSheet.create({
-  wrap: { gap: 6 },
-  box: { minHeight: TOUCH + 4, borderRadius: radius.control, flexDirection: "row", alignItems: "center", paddingHorizontal: 12, gap: 8 },
-  input: { flex: 1, fontSize: 17, paddingVertical: 14 },
+  wrap: { gap: 8 },
+  box: { minHeight: 52, borderRadius: radius.control, flexDirection: "row", alignItems: "center", paddingHorizontal: 16, gap: 10 },
+  input: { flex: 1, fontSize: 16, paddingVertical: 14 },
 });

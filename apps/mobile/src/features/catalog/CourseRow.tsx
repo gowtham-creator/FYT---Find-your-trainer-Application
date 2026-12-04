@@ -1,15 +1,18 @@
 import { StyleSheet, View } from "react-native";
-import { CodeTile, Hairline, PressScale, Txt } from "../../components";
+import { Hairline, PressScale, Txt } from "../../components";
 import { inr, type Course } from "../../fixtures";
-import { useLayout, usePalette } from "../../theme";
+import { font, useLayout, usePalette } from "../../theme";
 
 /**
- * One course in a hairline list: stack-code tile as the anchor, then
- * category and mode, title, institute, and the mono facts with the fee right.
+ * Date-lead CourseRow (v3): next batch day & month in a 44 px left column
+ * (no CodeTile slop), title, institute + area, and mono facts with fee right.
  */
 export function CourseRow({ course, onPress, selected, last }: { course: Course; onPress: () => void; selected?: boolean; last?: boolean }) {
   const p = usePalette();
   const { gutter } = useLayout();
+  const [dayNum = "", month = ""] = course.nextBatch.split(" ");
+  const modeText = course.mode === "Online + Class" ? "online or class" : course.mode.toLowerCase();
+
   return (
     <View style={{ backgroundColor: selected ? p.accentSoft : "transparent" }}>
       <PressScale
@@ -20,11 +23,15 @@ export function CourseRow({ course, onPress, selected, last }: { course: Course;
         accessibilityLabel={`${course.title}, ${course.institute}, ${course.area}. ${course.mode}. ${course.weeks} weeks, next batch ${course.nextBatch}. Fee ${inr(course.fee)}.`}
         style={[styles.row, { paddingHorizontal: gutter }]}
       >
-        <CodeTile code={course.code} />
-        <View style={styles.body}>
-          <Txt variant="micro" tone="ink3" numberOfLines={1}>
-            {course.category} · {course.mode === "Online + Class" ? "Online or classroom" : course.mode}
+        <View style={styles.date} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+          <Txt variant="monoLg" style={styles.dayNum}>
+            {dayNum}
           </Txt>
+          <Txt variant="caption" tone="ink3" style={styles.month}>
+            {month}
+          </Txt>
+        </View>
+        <View style={styles.body}>
           <Txt variant="h3" numberOfLines={2}>
             {course.title}
           </Txt>
@@ -33,20 +40,25 @@ export function CourseRow({ course, onPress, selected, last }: { course: Course;
           </Txt>
           <View style={styles.facts}>
             <Txt variant="monoSm" tone="ink2" style={styles.flex}>
-              {course.weeks} wk · starts {course.nextBatch}
+              {course.weeks} weeks · {modeText}
             </Txt>
-            <Txt variant="mono">{inr(course.fee)}</Txt>
+            <Txt variant="mono" tone="ink">
+              {inr(course.fee)}
+            </Txt>
           </View>
         </View>
       </PressScale>
-      {last ? null : <Hairline inset={gutter + 64} />}
+      {last ? null : <Hairline inset={gutter} />}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: "row", gap: 16, paddingVertical: 16, alignItems: "flex-start" },
-  body: { flex: 1, minWidth: 0, gap: 3 },
-  facts: { flexDirection: "row", alignItems: "baseline", gap: 4, columnGap: 12, marginTop: 6, flexWrap: "wrap" },
-  flex: { flexGrow: 1, flexShrink: 0 },
+  date: { width: 44, alignItems: "flex-start" },
+  dayNum: { fontSize: 20, lineHeight: 24, fontFamily: font.monoMedium },
+  month: { fontSize: 12, lineHeight: 16 },
+  row: { flexDirection: "row", gap: 14, paddingVertical: 16, alignItems: "flex-start" },
+  body: { flex: 1, minWidth: 0, gap: 2 },
+  facts: { flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", gap: 12, marginTop: 6 },
+  flex: { flexShrink: 1 },
 });

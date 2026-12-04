@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type ComponentRef } from "react";
 import { Pressable, StyleSheet, TextInput, View } from "react-native";
 import { formatIndianPhone } from "@fyt/domain";
 import { backend, BackendError } from "../../backend";
-import { Button, Screen, TextLink, TopBar, Txt } from "../../components";
+import { Banner, Button, Screen, TextLink, TopBar, Txt } from "../../components";
 import { NextSteps } from "../../features/auth/AuthAside";
 import { messageFor } from "../../lib/messages";
 import { useSessionStore } from "../../session/store";
@@ -33,11 +33,14 @@ export default function OtpVerify() {
 
   const verify = useMutation({
     mutationFn: (c: string) => backend().confirmCode(c),
-    // On success the auth listener updates the session and the router moves on.
     onError: (e) => {
       const codeStr = e instanceof BackendError ? e.code : undefined;
       if (codeStr === "auth/user-disabled") return set({ authDisabled: true });
-      setError(messageFor(codeStr));
+      if (codeStr === "auth/invalid-verification-code") {
+        setError("That code does not match. Check the latest SMS, or ask for a new one.");
+      } else {
+        setError(messageFor(codeStr));
+      }
       setCode("");
       input.current?.focus();
     },
@@ -70,19 +73,29 @@ export default function OtpVerify() {
   };
 
   return (
-    <Screen header={<TopBar />} aside={<NextSteps step={1} />} footer={<Button label="Verify and continue" onPress={() => verify.mutate(code)} disabled={code.length !== LENGTH} loading={verify.isPending} />}>
+    <Screen
+      header={<TopBar />}
+      aside={<NextSteps step={1} />}
+      footer={
+        <Button
+          label="Verify and continue"
+          onPress={() => verify.mutate(code)}
+          disabled={code.length !== LENGTH}
+          loading={verify.isPending}
+        />
+      }
+    >
       <View style={styles.head}>
-        <Txt variant="display" accessibilityRole="header">
+        <Txt variant="h1" accessibilityRole="header">
           Enter the code we sent
         </Txt>
-        <Txt variant="bodyLg" tone="ink2">
-          It went by SMS to{" "}
-          <Txt variant="bodyLg" mono tone="ink">
+        <Txt variant="body" tone="ink2">
+          Sent by SMS to{" "}
+          <Txt variant="body" mono tone="ink">
             {formatIndianPhone(phone)}
           </Txt>
-          . It can take up to a minute.
         </Txt>
-        <TextLink label="Wrong number? Change it" onPress={() => router.replace("/auth/phone")} />
+        <TextLink label="Change number" onPress={() => router.replace("/auth/phone")} />
       </View>
 
       <Pressable onPress={() => input.current?.focus()} accessibilityLabel={`Code, ${code.length} of ${LENGTH} digits entered`}>
@@ -90,8 +103,18 @@ export default function OtpVerify() {
           {Array.from({ length: LENGTH }, (_, i) => {
             const active = i === code.length && !verify.isPending;
             return (
-              <View key={i} style={[styles.cell, { backgroundColor: p.surface, borderColor: error ? p.bad : active ? p.accent : p.lineField, borderWidth: active || error ? 2 : 1 }]}>
-                <Txt variant="monoXl" style={{ fontFamily: font.monoMedium }}>
+              <View
+                key={i}
+                style={[
+                  styles.cell,
+                  {
+                    backgroundColor: p.surface,
+                    borderColor: error ? p.bad : active ? p.accent : p.lineStrong,
+                    borderWidth: active || error ? 1.5 : 1,
+                  },
+                ]}
+              >
+                <Txt variant="monoXl" tone={error ? "bad" : "ink"} style={{ fontFamily: font.monoMedium }}>
                   {code[i] ?? ""}
                 </Txt>
               </View>
@@ -113,9 +136,9 @@ export default function OtpVerify() {
       </Pressable>
 
       {error ? (
-        <Txt variant="caption" tone="bad" accessibilityLiveRegion="polite">
+        <Banner tone="bad" icon="info">
           {error}
-        </Txt>
+        </Banner>
       ) : null}
 
       <View style={styles.links}>
@@ -125,10 +148,13 @@ export default function OtpVerify() {
           </Txt>
         ) : cooldown > 0 ? (
           <Txt variant="meta" tone="ink2">
-            Didn't get it? Resend in <Txt variant="mono" tone="ink">{`0:${String(cooldown).padStart(2, "0")}`}</Txt>
+            Resend code in{" "}
+            <Txt variant="mono" tone="ink">
+              {`0:${String(cooldown).padStart(2, "0")}`}
+            </Txt>
           </Txt>
         ) : (
-          <Button variant="ghost" label="Resend code" onPress={() => resend.mutate()} loading={resend.isPending} />
+          <TextLink label="Resend code" onPress={() => resend.mutate()} />
         )}
       </View>
     </Screen>
@@ -136,9 +162,9 @@ export default function OtpVerify() {
 }
 
 const styles = StyleSheet.create({
-  head: { gap: 12, paddingTop: 8, paddingBottom: 16, alignItems: "flex-start" },
-  cells: { flexDirection: "row", gap: 8 },
-  cell: { flex: 1, maxWidth: 56, height: 64, borderRadius: radius.control, alignItems: "center", justifyContent: "center" },
+  head: { gap: 8, paddingTop: 8, paddingBottom: 16, alignItems: "flex-start" },
+  cells: { flexDirection: "row", gap: 10 },
+  cell: { flex: 1, maxWidth: 52, height: 56, borderRadius: radius.control, alignItems: "center", justifyContent: "center" },
   hidden: { position: "absolute", opacity: 0, width: 1, height: 1 },
-  links: { gap: 4, alignItems: "flex-start", paddingTop: 8 },
+  links: { gap: 4, alignItems: "flex-start", paddingTop: 4 },
 });

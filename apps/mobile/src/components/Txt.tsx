@@ -1,7 +1,7 @@
 import { Text, type TextProps } from "react-native";
 import { font, maxScale, type, usePalette, type Palette, type TextVariant } from "../theme";
 
-export type Tone = "ink" | "ink2" | "ink3" | "accent" | "accentInk" | "onBand" | "onAccentSoft" | "onTealSoft" | "onOkSoft" | "onWarnSoft" | "bad" | "ok" | "info";
+export type Tone = "ink" | "ink2" | "ink3" | "onInk" | "accent" | "accentInk" | "onBand" | "bandMuted" | "onAccentSoft" | "onTealSoft" | "onOkSoft" | "onWarnSoft" | "bad" | "ok" | "info";
 
 interface Props extends TextProps {
   variant?: TextVariant;

@@ -8,4 +8,4 @@ export function Card({ children, style }: { children: ReactNode; style?: ViewSty
   return <View style={[styles.card, { backgroundColor: p.surface, borderColor: p.line }, style]}>{children}</View>;
 }
 
-const styles = StyleSheet.create({ card: { borderRadius: radius.card, borderWidth: 1, padding: 16, gap: 8 } });
+const styles = StyleSheet.create({ card: { borderRadius: radius.r14, borderWidth: 1, padding: 16, gap: 8 } });

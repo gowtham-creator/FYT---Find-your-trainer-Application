@@ -4,17 +4,17 @@ import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { normalizeIndianPhone } from "@fyt/domain";
 import { backend, BackendError } from "../../backend";
-import { Button, FadeUp, FytLogo, Icon, Screen, TextField, Txt } from "../../components";
+import { Button, FadeUp, FytSymbol, Icon, Screen, TextField, Txt } from "../../components";
 import { OpenDemos } from "../../features/auth/AuthAside";
 import { appEnv } from "../../config/env";
 import { messageFor } from "../../lib/messages";
 import { useSessionStore } from "../../session/store";
-import { usePalette, useTwoPane } from "../../theme";
+import { font, usePalette, useTwoPane } from "../../theme";
 
 /**
- * S05 Sign in, which is also the welcome: one screen, no tour, no social
- * proof. Under the form, this week's open demos show what the app is for
- * (in the right pane on an iPhone Duo inner display).
+ * S02 Sign in, which is also the welcome: one screen, no tour, no social
+ * proof. Under the form, this week's open demos run down the TimeRail
+ * (or sit in the right pane on an iPhone Duo inner display).
  */
 export default function PhoneEntry() {
   const p = usePalette();
@@ -48,20 +48,27 @@ export default function PhoneEntry() {
       footer={
         <View style={styles.footer}>
           <Button label="Send code" onPress={submit} disabled={!valid} loading={send.isPending} />
-          <Txt variant="caption" tone="ink3" style={styles.center}>
-            By continuing you agree to the <Txt variant="caption" tone="accent">Terms</Txt> and <Txt variant="caption" tone="accent">Privacy Policy</Txt>.
+          <Txt variant="caption" tone="ink3" style={[styles.center, styles.regular]}>
+            By continuing you agree to the{" "}
+            <Txt variant="caption" tone="accent" style={styles.regular}>
+              Terms
+            </Txt>{" "}
+            and{" "}
+            <Txt variant="caption" tone="accent" style={styles.regular}>
+              Privacy policy
+            </Txt>
           </Txt>
         </View>
       }
     >
       <FadeUp index={0} style={styles.hero}>
-        <FytLogo height={40} />
+        <FytSymbol size={36} />
         <View style={styles.headline}>
           <Txt variant="display" accessibilityRole="header">
-            Try the class before you pay the fee.
+            Try the class before you pay the fee
           </Txt>
-          <Txt variant="bodyLg" tone="ink2">
-            Free demo classes from Hyderabad institutes and trainers: MERN, Java, DevOps, data science and testing. On Google Meet or in the classroom.
+          <Txt variant="body" tone="ink2">
+            Free demo classes from institutes and trainers in Ameerpet, Madhapur and online. MERN, Java, DevOps, data science and testing.
           </Txt>
         </View>
       </FadeUp>
@@ -81,11 +88,11 @@ export default function PhoneEntry() {
           returnKeyType="send"
           onSubmitEditing={submit}
           error={error}
-          hint="We'll text you a 6-digit code. There's no password."
+          hint="We text a 6-digit code. No password to remember"
           mono
           prefix={
-            <View style={[styles.prefix, { borderRightColor: p.line }]}>
-              <Txt variant="mono" tone="ink2">
+            <View style={[styles.prefix, { borderRightColor: p.lineStrong }]}>
+              <Txt variant="mono" tone="ink3">
                 +91
               </Txt>
             </View>
@@ -94,14 +101,26 @@ export default function PhoneEntry() {
         {appEnv.authBypass ? (
           <View style={styles.dev}>
             <Icon name="info" size={16} color={p.ink3} />
-            <Txt variant="caption" tone="ink3" style={styles.flex}>
-              Dev build, no SMS is sent. Code <Txt variant="caption" mono tone="ink2">123456</Txt>. <Txt variant="caption" mono tone="ink2">90000 00001</Txt> signs in a student, <Txt variant="caption" mono tone="ink2">90000 00002</Txt> a working professional.
+            <Txt variant="caption" tone="ink3" style={[styles.flex, styles.regular]}>
+              Dev build, no SMS is sent. Code{" "}
+              <Txt variant="caption" mono tone="ink2">
+                123456
+              </Txt>
+              .{" "}
+              <Txt variant="caption" mono tone="ink2">
+                90000 00001
+              </Txt>{" "}
+              signs in a student,{" "}
+              <Txt variant="caption" mono tone="ink2">
+                90000 00002
+              </Txt>{" "}
+              a working professional.
             </Txt>
           </View>
         ) : null}
       </FadeUp>
       {twoPane ? null : (
-        <View style={[styles.preview, { borderTopColor: p.line }]}>
+        <View style={styles.preview}>
           <OpenDemos />
         </View>
       )}
@@ -111,12 +130,13 @@ export default function PhoneEntry() {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  hero: { gap: 32, paddingTop: 8 },
+  regular: { fontFamily: font.sans },
+  hero: { gap: 28, paddingTop: 12 },
   headline: { gap: 12, maxWidth: 560 },
-  form: { gap: 12, paddingTop: 8 },
-  prefix: { paddingRight: 10, borderRightWidth: 1 },
+  form: { gap: 12, paddingTop: 12 },
+  prefix: { paddingRight: 10, borderRightWidth: 1, height: 22, justifyContent: "center" },
   dev: { flexDirection: "row", gap: 6, alignItems: "flex-start" },
-  preview: { marginTop: 16, paddingTop: 24, borderTopWidth: StyleSheet.hairlineWidth },
-  footer: { gap: 12 },
+  preview: { marginTop: 12 },
+  footer: { gap: 14 },
   center: { textAlign: "center" },
 });

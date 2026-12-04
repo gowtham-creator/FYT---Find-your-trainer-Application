@@ -6,7 +6,7 @@
  *
  * Steps run 12 · 13 · 15 · 17 · 20 · 26 · 32, each at least ~1.15x the last,
  * with the big jumps (17 → 20 → 26 → 32) carrying the hierarchy. Tracking
- * tightens as size grows; uppercase micro labels open up.
+ * tightens as size grows. Group labels stay in sentence case.
  */
 import type { TextStyle } from "react-native";
 
@@ -32,6 +32,7 @@ export type TextVariant =
   | "caption"
   | "micro"
   | "tab"
+  | "monoTicket"
   | "monoHero"
   | "monoXl"
   | "monoLg"
@@ -54,8 +55,8 @@ const tab: TextStyle["fontVariant"] = ["tabular-nums"];
  * course names hold to two lines on a 375 pt phone.
  */
 const base = {
-  display: { fontFamily: font.sansSemi, fontSize: 32, lineHeight: 38, letterSpacing: -0.8 },
-  h1: { fontFamily: font.sansSemi, fontSize: 26, lineHeight: 32, letterSpacing: -0.52 },
+  display: { fontFamily: font.sansSemi, fontSize: 30, lineHeight: 36, letterSpacing: -0.6 },
+  h1: { fontFamily: font.sansSemi, fontSize: 26, lineHeight: 32, letterSpacing: -0.5 },
   h2: { fontFamily: font.sansSemi, fontSize: 20, lineHeight: 26, letterSpacing: -0.2 },
   h3: { fontFamily: font.sansMedium, fontSize: 17, lineHeight: 23, letterSpacing: -0.1 },
   bodyLg: { fontFamily: font.sans, fontSize: 16, lineHeight: 24 },
@@ -63,8 +64,10 @@ const base = {
   label: { fontFamily: font.sansMedium, fontSize: 15, lineHeight: 20 },
   meta: { fontFamily: font.sans, fontSize: 14, lineHeight: 20 },
   caption: { fontFamily: font.sansMedium, fontSize: 13, lineHeight: 18 },
-  micro: { fontFamily: font.sansMedium, fontSize: 12, lineHeight: 16, letterSpacing: 0.6, textTransform: "uppercase" },
+  micro: { fontFamily: font.sansMedium, fontSize: 13, lineHeight: 18 },
   tab: { fontFamily: font.sansMedium, fontSize: 12, lineHeight: 16 },
+  /** Large mono time inside the perforated Azure / Light ticket (screens.html .ticket .big). */
+  monoTicket: { fontFamily: font.monoMedium, fontSize: 40, lineHeight: 44, letterSpacing: -1, fontVariant: tab },
   /** The one big number on a screen: tonight's time, the confirmed slot. */
   monoHero: { fontFamily: font.monoMedium, fontSize: 32, lineHeight: 38, letterSpacing: -0.6, fontVariant: tab },
   monoXl: { fontFamily: font.monoMedium, fontSize: 24, lineHeight: 30, letterSpacing: -0.3, fontVariant: tab },
@@ -95,6 +98,7 @@ export const maxScale: Partial<Record<TextVariant, number>> = {
   caption: 1.8,
   micro: 1.6,
   tab: 1.3,
+  monoTicket: 1.25,
   monoHero: 1.3,
   monoXl: 1.3,
   monoLg: 1.4,

@@ -22,7 +22,7 @@ interface Props {
 export function Button({ label, onPress, variant = "primary", size = "lg", disabled, loading, accessibilityHint, block, icon }: Props) {
   const p = usePalette();
   const inactive = disabled || loading;
-  const fg = { primary: p.accentInk, inverse: p.accent, tonal: p.onAccentSoft, ghost: p.accent, secondary: p.ink }[variant];
+  const fg = { primary: p.accentInk, inverse: p.accentPressed, tonal: p.onAccentSoft, ghost: p.accentPressed, secondary: p.ink }[variant];
   const bg = { primary: p.accent, inverse: p.surface, tonal: p.accentSoft, ghost: "transparent", secondary: "transparent" }[variant];
   const minHeight = size === "lg" ? 52 : size === "md" ? TOUCH - 4 : 36;
   return (
@@ -38,7 +38,8 @@ export function Button({ label, onPress, variant = "primary", size = "lg", disab
         styles.base,
         {
           minHeight,
-          paddingHorizontal: size === "sm" ? 12 : variant === "ghost" ? 4 : 20,
+          borderRadius: size === "sm" ? radius.r10 : radius.r12,
+          paddingHorizontal: size === "sm" ? 14 : variant === "ghost" ? 4 : 20,
           alignSelf: (block ?? size === "lg") ? "stretch" : "flex-start",
           backgroundColor: bg,
           borderColor: variant === "secondary" ? p.lineStrong : "transparent",

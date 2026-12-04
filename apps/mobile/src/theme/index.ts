@@ -1,4 +1,5 @@
 import { useColorScheme, useWindowDimensions } from "react-native";
+import { useUiStore } from "../session/uiStore";
 import { dark, light, type Palette } from "./tokens";
 
 export * from "./fonts";
@@ -6,9 +7,12 @@ export * from "./motion";
 export * from "./tokens";
 export * from "./typography";
 
-/** The active palette, following the system light/dark setting. */
+/** The active palette, following the user's Appearance setting (System / Light / Dark). */
 export function usePalette(): Palette {
-  return useColorScheme() === "dark" ? dark : light;
+  const sys = useColorScheme();
+  const pref = useUiStore((s) => s.appearance);
+  const darkActive = pref === "Dark" || (pref === "System" && sys === "dark");
+  return darkActive ? dark : light;
 }
 
 /** Width at which list/detail screens show two panes (iPhone Duo inner display, tablets). */
